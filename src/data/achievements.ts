@@ -1,0 +1,74 @@
+// Achievement definitions. Pure data + predicates so they can be unit-tested.
+export interface AchStats {
+  boots: number;
+  appsOpened: string[];
+  tracksPlayed: string[];
+  snaps: number;
+  desks: number[];
+  sparkles: number;
+  karaoke: boolean;
+  slideshow: boolean;
+  stage: boolean;
+  sanku: boolean;
+  commands: number;
+  drops: number;
+}
+
+/** Values derived from other stores (kept out of AchStats because they are not owned here). */
+export interface AchExternal {
+  discoveries: number;
+  sRanks: number;
+  favs: number;
+  widgets: number;
+}
+
+export interface AchSnapshot extends AchExternal {
+  stats: AchStats;
+}
+
+export const EMPTY_STATS: AchStats = { boots: 0, appsOpened: [], tracksPlayed: [], snaps: 0, desks: [], sparkles: 0, karaoke: false, slideshow: false, stage: false, sanku: false, commands: 0, drops: 0 };
+export const EMPTY_EXTERNAL: AchExternal = { discoveries: 0, sRanks: 0, favs: 0, widgets: 0 };
+
+/** The ten core apps (the Achievements app itself is not counted). */
+export const CORE_APPS = ['explorer', 'player', 'terminal', 'gallery', 'settings', 'notepad', 'assistant', 'archive', 'arcade', 'monitor'];
+
+export interface AchievementDef {
+  id: string;
+  title: string;
+  jp: string;
+  desc: string;
+  /** Wallpaper unlocked as a reward. */
+  reward?: string;
+  /** [current, target] for progress bars; omit for one-shot achievements. */
+  progress?: (s: AchSnapshot) => [number, number];
+  done: (s: AchSnapshot) => boolean;
+}
+
+const count = (n: number, target: number): [number, number] => [Math.min(n, target), target];
+
+export const ACHIEVEMENTS: AchievementDef[] = [
+  { id: 'power-on', title: 'Power On', jp: '起動', desc: 'Boot MIKU OS and reach the desktop.', done: (s) => s.stats.boots >= 1 },
+  { id: 'app-hopper', title: 'App Hopper', jp: 'アプリ巡り', desc: 'Open 5 different apps.', progress: (s) => count(s.stats.appsOpened.filter((a) => CORE_APPS.includes(a)).length, 5), done: (s) => s.stats.appsOpened.filter((a) => CORE_APPS.includes(a)).length >= 5 },
+  { id: 'completionist', title: 'Completionist', jp: 'コンプリート', desc: 'Open all 10 core apps.', reward: 'gold', progress: (s) => count(CORE_APPS.filter((a) => s.stats.appsOpened.includes(a)).length, CORE_APPS.length), done: (s) => CORE_APPS.every((a) => s.stats.appsOpened.includes(a)) },
+  { id: 'melophile', title: 'Melophile', jp: '音楽好き', desc: 'Play 3 different tracks.', progress: (s) => count(s.stats.tracksPlayed.length, 3), done: (s) => s.stats.tracksPlayed.length >= 3 },
+  { id: 'karaoke-night', title: 'Karaoke Night', jp: 'カラオケ', desc: 'Open the Karaoke lyrics view in the Player.', done: (s) => s.stats.karaoke },
+  { id: 'curator', title: 'Curator', jp: 'キュレーター', desc: 'Favourite 3 images in the Gallery.', progress: (s) => count(s.favs, 3), done: (s) => s.favs >= 3 },
+  { id: 'slideshow-fan', title: 'Slideshow Fan', jp: 'スライドショー', desc: 'Run a Gallery slideshow with music.', done: (s) => s.stats.slideshow },
+  { id: 'tiler', title: 'Tiler', jp: 'タイル配置', desc: 'Snap a window to a screen edge.', done: (s) => s.stats.snaps >= 1 },
+  { id: 'desk-hopper', title: 'Desk Hopper', jp: 'デスク移動', desc: 'Visit all 4 virtual desktops.', progress: (s) => count(s.stats.desks.length, 4), done: (s) => s.stats.desks.length >= 4 },
+  { id: 'widget-wizard', title: 'Widget Wizard', jp: 'ウィジェット', desc: 'Have 3 widgets on the desktop at once.', progress: (s) => count(s.widgets, 3), done: (s) => s.widgets >= 3 },
+  { id: 'sparkle-fan', title: 'Sparkle Fan', jp: 'キラキラ', desc: 'Click the wallpaper or an image 25 times.', progress: (s) => count(s.stats.sparkles, 25), done: (s) => s.stats.sparkles >= 25 },
+  { id: 'dropper', title: 'Drag & Drop', jp: 'ドロップ', desc: 'Drop an image or audio file onto the desktop.', done: (s) => s.stats.drops >= 1 },
+  { id: 'chatterbox', title: 'Chatterbox', jp: 'おしゃべり', desc: 'Give the Assistant 5 commands (e.g. "play something upbeat").', progress: (s) => count(s.stats.commands, 5), done: (s) => s.stats.commands >= 5 },
+  { id: 'secret-hunter', title: 'Secret Hunter', jp: '秘密探し', desc: 'Find all 4 hidden files.', progress: (s) => count(s.discoveries, 4), done: (s) => s.discoveries >= 4 },
+  { id: 's-rank', title: 'S Rank', jp: 'Sランク', desc: 'Earn an S rank in the Arcade.', reward: 'gold', done: (s) => s.sRanks >= 1 },
+  { id: 'stage-fright', title: 'Stage Fright', jp: 'ステージ', desc: 'Enter Concert Mode.', reward: 'concert', done: (s) => s.stats.stage },
+  { id: 'sanku-time', title: 'Sanku Time', jp: '3時39分', desc: 'Be on the desktop at 3:39 (AM or PM).', reward: 'sanku', done: (s) => s.stats.sanku },
+];
+
+export function evaluate(s: AchSnapshot): string[] {
+  return ACHIEVEMENTS.filter((a) => a.done(s)).map((a) => a.id);
+}
+
+/** 3:39 in the morning or afternoon: the "Sanku" moment (3/9 → ミク). */
+export const isSankuTime = (d: Date): boolean => d.getMinutes() === 39 && (d.getHours() === 3 || d.getHours() === 15);

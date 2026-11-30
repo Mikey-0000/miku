@@ -6,6 +6,9 @@ import { useWindows } from '@/store/windowStore';
 import { useSystemEffects, useViewportFit } from '@/hooks/useSystemEffects';
 import { useShortcuts } from '@/hooks/useShortcuts';
 import { useReactive } from '@/hooks/useReactive';
+import { useAchievements } from '@/hooks/useAchievements';
+import { useSankuTime } from '@/hooks/useSankuTime';
+import { StageMode } from '@/components/desktop/StageMode';
 import { Boot, LockScreen, PowerOn, Shutdown } from '@/components/desktop/BootFlow';
 import { Desktop } from '@/components/desktop/Desktop';
 import { Taskbar, NotificationCenter } from '@/components/desktop/Taskbar';
@@ -26,6 +29,8 @@ export function App() {
   useSystemEffects();
   useShortcuts(phase === 'desktop');
   useReactive();
+  useAchievements(phase === 'desktop');
+  useSankuTime(phase === 'desktop');
   useViewportFit(useCallback(() => useWindows.getState().fit(), []));
 
   useEffect(() => {
@@ -60,6 +65,7 @@ export function App() {
         </>
       )}
       {shortcuts && phase === 'desktop' && <ShortcutsSheet />}
+      <StageMode />
       <Toasts />
       <ContextMenu />
       {crt && <div className="crt" aria-hidden="true" />}

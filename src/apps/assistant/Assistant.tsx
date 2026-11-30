@@ -7,6 +7,7 @@ import { useSystem } from '@/store/systemStore';
 import { FALLBACK, GREETINGS, pick, reply, timeBucket, type Expression } from '@/data/dialogue';
 import { DEV_CREDIT } from '@/config/credits';
 import { cls } from '@/services/util';
+import { tryCommand } from '@/services/intentRun';
 
 interface Msg {
   from: 'me' | 'ai';
@@ -31,7 +32,7 @@ export function Assistant(_: AppProps) {
   const [mood, setMood] = useState<Expression>('happy');
   const [talking, setTalking] = useState(false);
   const [text, setText] = useState('');
-  const [msgs, setMsgs] = useState<Msg[]>(() => [{ from: 'ai', text: pick(GREETINGS[timeBucket(new Date().getHours())]).text }, { from: 'ai', text: 'Try asking about music, themes, secrets, shortcuts or the Arcade.' }]);
+  const [msgs, setMsgs] = useState<Msg[]>(() => [{ from: 'ai', text: pick(GREETINGS[timeBucket(new Date().getHours())]).text }, { from: 'ai', text: 'Try commands like “play something upbeat”, “open the gallery”, “snap left” or “concert mode” — or ask about music, themes, secrets and shortcuts.' }]);
 
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight });
@@ -43,7 +44,7 @@ export function Assistant(_: AppProps) {
     if (!t) return;
     setText('');
     setMsgs((m) => [...m, { from: 'me', text: t }]);
-    const r = reply(t) ?? pick(FALLBACK);
+    const r = tryCommand(t) ?? reply(t) ?? pick(FALLBACK);
     setTalking(true);
     setTimeout(() => {
       setMsgs((m) => [...m, { from: 'ai', text: r.text }]);
@@ -67,6 +68,11 @@ export function Assistant(_: AppProps) {
         <div className="as-log" ref={log} role="log" aria-live="polite">
           {msgs.map((m, i) => (
             <div key={i} className={cls('as-msg', m.from)}>{m.text}</div>
+          ))}
+        </div>
+        <div className="as-chips" role="group" aria-label="Try saying">
+          {['play something upbeat', 'play something calm', 'open the gallery', 'snap left', 'switch to snow theme', 'concert mode'].map((c) => (
+            <button key={c} type="button" className="btn small" onClick={() => setText(c)}>{c}</button>
           ))}
         </div>
         <form className="as-form" onSubmit={send}>

@@ -2,11 +2,12 @@
 import { useEffect, useRef } from 'react';
 import { useSystem } from '@/store/systemStore';
 import { playChord } from '@/services/sfx';
+import { spawnBurst } from '@/services/fx';
 import { prefersReducedMotion } from '@/services/motion';
 import { rng } from '@/services/util';
 
 const midi = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
-const DURATIONS = { concert: 11000, resonance: 6500, leek: 3400, glitch: 2600 } as const;
+const DURATIONS = { concert: 11000, resonance: 6500, leek: 3400, glitch: 2600, sanku: 8000 } as const;
 
 function useCanvasLoop(draw: (ctx: CanvasRenderingContext2D, w: number, h: number, t: number) => void) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -107,6 +108,23 @@ function Leek() {
   );
 }
 
+function Sanku() {
+  useEffect(() => {
+    const stop = playChord([midi(60), midi(64), midi(67), midi(72)], 3.5, 'triangle');
+    const id = setInterval(() => spawnBurst(120 + Math.random() * (window.innerWidth - 240), 120 + Math.random() * (window.innerHeight - 260), 10), 450);
+    return () => {
+      clearInterval(id);
+      if (typeof stop === 'function') stop();
+    };
+  }, []);
+  return (
+    <div className="overlay sanku-ov" data-overlay="sanku" aria-hidden="true">
+      <div className="big">3:39</div>
+      <div className="cap jp">サンク！ — Happy Miku Time ♪</div>
+    </div>
+  );
+}
+
 function Glitch() {
   return (
     <div
@@ -129,5 +147,5 @@ export function Overlays() {
     return () => clearTimeout(t);
   }, [kind, setOverlay]);
   if (!kind) return null;
-  return kind === 'concert' ? <Concert /> : kind === 'resonance' ? <Resonance /> : kind === 'leek' ? <Leek /> : <Glitch />;
+  return kind === 'concert' ? <Concert /> : kind === 'resonance' ? <Resonance /> : kind === 'leek' ? <Leek /> : kind === 'sanku' ? <Sanku /> : <Glitch />;
 }

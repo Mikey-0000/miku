@@ -20,6 +20,7 @@ export const APPS: AppMeta[] = [
   { id: 'assistant', title: 'MIKU Assistant', jp: 'アシスタント', icon: 'assistant', w: 460, h: 520, single: true, blurb: 'Your animated desktop companion' },
   { id: 'archive', title: 'Vocaloid Archive', jp: 'アーカイブ', icon: 'archive', w: 860, h: 560, single: true, blurb: 'Characters, producers, albums, history' },
   { id: 'arcade', title: 'Arcade', jp: 'アーケード', icon: 'arcade', w: 700, h: 580, single: true, blurb: 'Four-key rhythm game' },
+  { id: 'achievements', title: 'Achievements', jp: '実績', icon: 'star', w: 720, h: 540, single: true, blurb: 'Track secrets, scores and rewards' },
   { id: 'monitor', title: 'System Monitor', jp: 'モニター', icon: 'monitor', w: 700, h: 500, single: true, blurb: 'Simulated stats and app management' },
 ];
 

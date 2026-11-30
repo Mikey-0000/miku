@@ -13,6 +13,20 @@ A browser-based **Virtual Diva operating system** inspired by Hatsune Miku and t
 - Responsive: windows go full-screen at ≤720px, touch pads in Arcade.
 - Persistence via localStorage + IndexedDB.
 
+## Interactive art
+
+- **Wallpaper slideshow** with crossfade (interval in Settings), parallax that follows the pointer, and click sparkles.
+- **Gallery**: zoom/pan, favourites, tags, and a fullscreen slideshow with music.
+- **Audio-reactive desktop**: wallpaper, window borders, taskbar and the lock-screen card pulse with the Player. A mini player lives in the taskbar.
+- **Karaoke** tab in the Player: demo lyrics, or import a `.lrc` file for your own tracks.
+- **Arcade**: illustration backgrounds (toggle in the menu), combo milestone effects at 10/25/50/100/200/300, and a local top-10 leaderboard per track and difficulty.
+- **Widgets** (draggable clock, mood, sticky notes, visualiser), **drag and drop** (image → wallpaper, audio → play), **window snapping**, **task view** and **4 virtual desktops**, each with its own wallpaper.
+- **Assistant** understands natural commands such as "play something upbeat" or "snap left", reacts to what you do, and chats when idle.
+- **Achievements** app: 17 goals, some of which unlock wallpapers.
+- **Easter eggs**: Concert Mode (`stage` in the terminal, Alt+C, or the desktop menu) and a Sanku Time event at 3:39.
+
+Shortcuts: Alt+←/→ snap, Alt+1–4 switch desktop, Alt+Shift+1–4 move window, Alt+V task view, Alt+C concert mode.
+
 ## Run
 ```bash
 npm install

@@ -161,3 +161,19 @@
 .lock > figure.lock-art { transform: translateY(-50%) scale(calc(1 + var(--beat) * 0.045)); box-shadow: 0 0 calc(18px + var(--beat) * 50px) rgba(var(--accent-rgb), calc(0.3 + var(--beat) * 0.6)); }
 .start-btn .n01 { text-shadow: 0 0 calc(10px + var(--beat) * 20px) rgba(var(--accent-rgb), 0.9); }
 [data-motion='reduced'] .desktop .wallpaper, [data-motion='reduced'] .win.active, [data-motion='reduced'] .taskbar { filter: none; }
+
+/* Concert Mode */
+.stage { position: fixed; inset: 0; z-index: 9450; background: #02070a; overflow: hidden; outline: none; cursor: crosshair; --sb: 0; animation: pop-in 0.4s ease-out; }
+.stage-bg { position: absolute; inset: -5%; width: 110%; height: 110%; object-fit: cover; filter: blur(34px) brightness(0.5) saturate(1.3); animation: stageFade 1.4s ease; }
+.stage-art { position: absolute; left: 50%; top: 46%; max-width: 78vw; max-height: 74vh; transform: translate(-50%, -50%) scale(calc(1 + var(--sb) * 0.06)); border: 2px solid var(--accent); box-shadow: 0 0 calc(30px + var(--sb) * 90px) rgba(var(--accent-rgb), calc(0.4 + var(--sb) * 0.55)); animation: stageFade 1.2s ease; }
+.stage-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
+.stage-cap { position: absolute; left: 0; right: 0; bottom: 5%; text-align: center; font-size: clamp(16px, 2.4vw, 30px); letter-spacing: 0.3em; text-shadow: 0 0 22px var(--accent); }
+.stage-exit { position: absolute; top: 14px; right: 14px; opacity: 0.4; }
+.stage-exit:hover { opacity: 1; }
+@keyframes stageFade { from { opacity: 0; } to { opacity: 1; } }
+[data-motion='reduced'] .stage-art { transform: translate(-50%, -50%); }
+[data-motion='reduced'] .stage-bg, [data-motion='reduced'] .stage-art { animation: none; }
+
+/* 3:39 event */
+.sanku-ov .big { position: absolute; top: 34%; width: 100%; text-align: center; font-size: clamp(64px, 16vw, 220px); font-weight: 800; color: var(--accent); text-shadow: 0 0 40px var(--accent), 0 0 90px var(--accent2); animation: fade-up 1s ease-out both; }
+.sanku-ov .cap { top: 62%; }

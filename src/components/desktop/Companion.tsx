@@ -64,6 +64,30 @@ export function useCompanionReactions() {
       if (p && !playing) say({ text: `Now playing: ${usePlayer.getState().tracks.find((t) => t.id === usePlayer.getState().currentId)?.title ?? 'a track'} ♪`, mood: 'happy' });
       playing = p;
     });
+    // Richer reactions: secrets, S ranks, desktops, snapping, widgets, Concert Mode.
+    let discoveries = useSystem.getState().discoveries.length;
+    let sRanks = Object.values(useSystem.getState().highScores).filter((h) => h.grade === 'S').length;
+    let stage = useSystem.getState().stage;
+    const unsubSys = useSystem.subscribe(() => {
+      const st = useSystem.getState();
+      if (st.discoveries.length > discoveries) say({ text: `A secret! That is ${st.discoveries.length} of 4.`, mood: 'surprised' });
+      discoveries = st.discoveries.length;
+      const s = Object.values(st.highScores).filter((h) => h.grade === 'S').length;
+      if (s > sRanks) say({ text: 'An S rank?! You were perfect.', mood: 'surprised' }, 6000);
+      sRanks = s;
+      if (st.stage && !stage) say({ text: 'Lights down… this is our stage!', mood: 'happy' }, 6000);
+      stage = st.stage;
+    });
+    let desk = useWindows.getState().desk;
+    let snapped = useWindows.getState().windows.filter((w) => w.snapped).length;
+    const unsubDesk = useWindows.subscribe(() => {
+      const w = useWindows.getState();
+      if (w.desk !== desk) say({ text: `Desktop ${w.desk + 1}. A fresh stage for new windows.`, mood: 'neutral' }, 3500);
+      desk = w.desk;
+      const n = w.windows.filter((x) => x.snapped).length;
+      if (n > snapped) say({ text: 'Neat and tidy — tiled!', mood: 'wink' }, 3500);
+      snapped = n;
+    });
     const idle = setInterval(() => {
       if (Date.now() - lastActivity.current > 75_000 && !useCompanion.getState().text) {
         say(pick(IDLE), 6000);
@@ -76,6 +100,8 @@ export function useCompanionReactions() {
     return () => {
       unsubWin();
       unsubPlayer();
+      unsubSys();
+      unsubDesk();
       clearInterval(idle);
       window.removeEventListener('pointerdown', bump);
       window.removeEventListener('keydown', bump);

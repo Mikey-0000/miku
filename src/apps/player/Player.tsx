@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon';
 import { openMenu } from '@/components/desktop/ContextMenu';
 import { Visualizer } from './Visualizer';
 import { cls, fmtTime } from '@/services/util';
+import { useAch } from '@/store/achStore';
 import { loadLyrics, saveLrc, clearLrc } from '@/services/lyrics';
 import { activeLine, type LrcLine } from '@/services/lrc';
 
@@ -111,7 +112,7 @@ export function Player(_: AppProps) {
         <div className="pl-tabs">
           <button className={cls('st-tab', view === 'library' && 'on')} onClick={() => setView('library')}>Library ({p.tracks.length})</button>
           <button className={cls('st-tab', view === 'playlists' && 'on')} onClick={() => setView('playlists')}>Playlists ({p.playlists.length})</button>
-          <button className={cls('st-tab', view === 'lyrics' && 'on')} onClick={() => setView('lyrics')} data-testid="lyrics-tab">Karaoke 歌詞</button>
+          <button className={cls('st-tab', view === 'lyrics' && 'on')} onClick={() => { setView('lyrics'); useAch.getState().flag('karaoke'); }} data-testid="lyrics-tab">Karaoke 歌詞</button>
           <span className="grow" />
           <button className="btn small primary" onClick={() => fileRef.current?.click()}><Icon name="upload" size={12} /> Import audio</button>
           <input ref={fileRef} type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac" multiple hidden onChange={onFiles} data-testid="audio-input" />

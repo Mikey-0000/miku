@@ -89,7 +89,8 @@ interface SystemState extends Persisted {
   startOpen: boolean;
   showShortcuts: boolean;
   taskView: boolean;
-  overlay: null | 'concert' | 'resonance' | 'leek' | 'glitch';
+  overlay: null | 'concert' | 'resonance' | 'leek' | 'glitch' | 'sanku';
+  stage: boolean; // Concert Mode (full-screen art + beat takeover)
   setPhase: (p: Phase) => void;
   setSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
   setTheme: (t: ThemeId) => void;
@@ -104,6 +105,7 @@ interface SystemState extends Persisted {
   setShowShortcuts: (open: boolean) => void;
   setTaskView: (open: boolean) => void;
   setOverlay: (o: SystemState['overlay']) => void;
+  setStage: (on: boolean) => void;
   powerCycle: (mode: 'shutdown' | 'reboot') => void;
   resetAll: () => void;
 }
@@ -127,6 +129,7 @@ export const useSystem = create<SystemState>()((set, get) => ({
   showShortcuts: false,
   taskView: false,
   overlay: null,
+  stage: false,
 
   setPhase: (phase) => set({ phase, startOpen: false }),
 
@@ -190,6 +193,7 @@ export const useSystem = create<SystemState>()((set, get) => ({
   setShowShortcuts: (showShortcuts) => set({ showShortcuts }),
   setTaskView: (taskView) => set({ taskView, startOpen: false }),
   setOverlay: (overlay) => set({ overlay }),
+  setStage: (stage) => set({ stage, startOpen: false, taskView: false }),
 
   powerCycle: (mode) => set({ phase: 'shutdown', rebooting: mode === 'reboot', startOpen: false }),
 

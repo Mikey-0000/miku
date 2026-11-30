@@ -10,6 +10,7 @@ import { snapRect } from '@/store/windowLogic';
 import { wallpaperFor, setWallpaperHere } from '@/services/desks';
 import { addImage } from '@/services/images';
 import { usePlayer } from '@/store/playerStore';
+import { useAch } from '@/store/achStore';
 import { WindowLayer } from '@/components/windows/Window';
 import { Icon } from '@/components/Icon';
 import { Companion } from './Companion';
@@ -77,6 +78,7 @@ export function Desktop() {
     if (img) {
       const rec = await addImage(img);
       if (rec) {
+        useAch.getState().bump('drops');
         setWallpaperHere(`img:${rec.id}`);
         sys.notify('Wallpaper set', `${rec.name} (also saved in Gallery).`, 'success');
       }
@@ -86,6 +88,7 @@ export function Desktop() {
       const before = new Set(pl.tracks.map((t) => t.id));
       const n = await pl.importFiles(audio);
       const fresh = usePlayer.getState().tracks.find((t) => !before.has(t.id));
+      if (n) useAch.getState().bump('drops');
       if (n && fresh) void usePlayer.getState().playTrack(fresh.id);
     }
     if (!img && !audio.length && files.length) sys.notify('Unsupported file', 'Drop an image to set a wallpaper or audio to play it.', 'warn');
@@ -107,6 +110,7 @@ export function Desktop() {
       { label: 'Change Wallpaper…', onSelect: () => launch('settings', { tab: 'wallpaper' }) },
       { label: 'Refresh Wallpaper', onSelect: () => setBump((b) => b + 1) },
       { label: 'Miku Slideshow wallpaper', onSelect: () => setWallpaperHere('slideshow') },
+      { label: 'Concert Mode', onSelect: () => useSystem.getState().setStage(true) },
       { separator: true },
       { label: 'WIDGETS', header: true },
       ...(['clock', 'mood', 'viz', 'notes'] as WidgetKind[]).map((k) => ({
@@ -136,7 +140,7 @@ export function Desktop() {
         setSel('');
         useSystem.getState().setStartOpen(false);
         // Click-to-react: clicking the bare wallpaper spawns notes / leeks / sparkles.
-        if (useSystem.getState().settings.sparkles && (e.target as HTMLElement).closest('.wallpaper')) spawnBurst(e.clientX, e.clientY);
+        if (useSystem.getState().settings.sparkles && (e.target as HTMLElement).closest('.wallpaper')) { spawnBurst(e.clientX, e.clientY); useAch.getState().bump('sparkles'); }
       }}
     >
       <Wallpaper key={bump} id={wallpaper} />

@@ -18,6 +18,7 @@ export const SHORTCUTS: Array<{ keys: string; desc: string }> = [
   { keys: 'Alt + D', desc: 'Show desktop (minimise all)' },
   { keys: 'Alt + ← / →', desc: 'Snap the active window to the left / right half' },
   { keys: 'Alt + 1–4', desc: 'Switch virtual desktop (Shift moves the active window)' },
+  { keys: 'Alt + C', desc: 'Concert Mode (full-screen art + beat)' },
   { keys: 'Alt + V', desc: 'Task view (overview of windows and desktops)' },
   { keys: 'Alt + L', desc: 'Lock the screen' },
   { keys: 'Alt + /', desc: 'Show this shortcut sheet' },
@@ -51,6 +52,7 @@ export function useShortcuts(enabled: boolean) {
         case 'Enter': if (wins.activeId) wins.toggleMaximize(wins.activeId); break;
         case 'KeyD': wins.minimizeAll(); break;
         case 'KeyL': sys.setPhase('lock'); break;
+        case 'KeyC': sys.setStage(!sys.stage); break;
         case 'KeyV': sys.setTaskView(!sys.taskView); break;
         case 'ArrowLeft': if (wins.activeId) wins.snap(wins.activeId, 'left'); break;
         case 'ArrowRight': if (wins.activeId) wins.snap(wins.activeId, 'right'); break;

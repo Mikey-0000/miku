@@ -18,7 +18,8 @@ export type Effect =
   | { type: 'open'; app: string }
   | { type: 'theme'; id: string }
   | { type: 'unlock'; id: string }
-  | { type: 'overlay'; kind: 'concert' | 'resonance' | 'leek' | 'glitch' }
+  | { type: 'overlay'; kind: 'concert' | 'resonance' | 'leek' | 'glitch' | 'sanku' }
+  | { type: 'stage' }
   | { type: 'mkdir'; path: string }
   | { type: 'touch'; path: string }
   | { type: 'remove'; path: string }
@@ -83,7 +84,7 @@ export const HELP_LINES: TermLine[] = [
   ln('  theme [id]        list or change theme (classic sakura snow corrupted)'),
   ln('  ps                running windows         date / whoami / uname'),
   ln('  clear             clear the screen        reboot / shutdown'),
-  ln('  39  leek  concert  resonance     …a few commands are not listed here.', 'dim'),
+  ln('  39  leek  concert  resonance  stage     …a few commands are not listed here.', 'dim'),
   ln('  Tip: hidden files start with a dot. Try  ls -a', 'dim'),
 ];
 
@@ -267,7 +268,16 @@ export function execute(ctx: TermCtx, line: string): TermResult {
       out('A leek appears. It has nothing to do with the operating system and everything to do with the operating system.', 'dim');
       result.effects.push({ type: 'unlock', id: 'leek' }, { type: 'overlay', kind: 'leek' });
       break;
+    case 'stage':
+      out('♪ CONCERT MODE — the whole screen is the stage.  (Esc or click to leave)', 'accent');
+      result.effects.push({ type: 'unlock', id: 'concert' }, { type: 'stage' });
+      break;
     case 'concert':
+      if (rest[0] === 'mode' || rest[0] === '--full' || rest[0] === 'full') {
+        out('♪ CONCERT MODE — the whole screen is the stage.  (Esc or click to leave)', 'accent');
+        result.effects.push({ type: 'unlock', id: 'concert' }, { type: 'stage' });
+        break;
+      }
       out('♪ Stage lights: ON   Penlights: ARMED   Crowd: 39,000', 'accent');
       out('Starting a (very small, entirely synthesised) concert…', 'dim');
       result.effects.push({ type: 'unlock', id: 'concert' }, { type: 'overlay', kind: 'concert' });

@@ -253,3 +253,24 @@ input[type='range'] { accent-color: var(--accent); }
 .gl-taglist { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
 .gl-newtag { width: 90px; min-height: 22px; padding: 0 6px; }
 [data-motion='reduced'] .gl-frame img, [data-motion='reduced'] .gl-frame img.fade-in { transition: none; animation: none; }
+
+/* Achievements */
+.ach { height: 100%; overflow: auto; padding: 14px 18px; }
+.ach-head { display: flex; gap: 16px; align-items: center; margin-bottom: 14px; }
+.ach-head h2 { margin: 0; color: var(--accent); }
+.ach-head p { margin: 2px 0 0; }
+.ach-ring { position: relative; width: 64px; height: 64px; display: grid; place-items: center; flex-shrink: 0; }
+.ach-ring svg { position: absolute; inset: 0; filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.6)); }
+.ach-ring b { font-size: 0.85em; }
+.ach-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.ach-card { display: flex; gap: 12px; padding: 10px 12px; border: 1px solid var(--line-soft); background: rgba(0, 0, 0, 0.25); opacity: 0.72; }
+.ach-card.done { opacity: 1; border-color: var(--accent); background: rgba(var(--accent-rgb), 0.12); box-shadow: var(--glow); }
+.ach-ico { color: var(--dim); display: grid; place-items: start center; padding-top: 2px; }
+.ach-card.done .ach-ico { color: #ffd666; filter: drop-shadow(0 0 6px #ffd666); }
+.ach-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ach-bar { position: relative; height: 12px; background: rgba(var(--accent-rgb), 0.12); border: 1px solid var(--line-soft); margin-top: 3px; }
+.ach-bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); opacity: 0.55; }
+.ach-bar small { position: relative; font-size: 0.65em; padding-left: 4px; line-height: 10px; }
+.ach-reward { font-size: 0.75em; color: var(--accent2); font-style: normal; }
+
+.as-chips { display: flex; gap: 4px; flex-wrap: wrap; }

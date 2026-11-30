@@ -9,6 +9,7 @@ import { Gallery } from './gallery/Gallery';
 import { Archive } from './archive/Archive';
 import { Arcade } from './arcade/Arcade';
 import { Monitor } from './monitor/Monitor';
+import { Achievements } from './achievements/Achievements';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 export interface AppProps {
@@ -27,6 +28,7 @@ const REGISTRY: Record<string, ComponentType<AppProps>> = {
   archive: Archive,
   arcade: Arcade,
   monitor: Monitor,
+  achievements: Achievements,
 };
 
 export function AppView({ appId, windowId, props }: { appId: string; windowId: string; props: Record<string, unknown> }) {

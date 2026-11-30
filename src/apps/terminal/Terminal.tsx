@@ -53,6 +53,7 @@ export function Terminal({ windowId }: AppProps) {
       case 'theme': sys.setTheme(e.id as ThemeId); break;
       case 'unlock': sys.unlock(e.id); break;
       case 'overlay': sys.setOverlay(e.kind); break;
+      case 'stage': sys.setStage(true); break;
       case 'mkdir': fs.mkdir(e.path); break;
       case 'touch': if (!fs.read(e.path)) fs.write(e.path, ''); break;
       case 'remove': fs.remove(e.path); break;

@@ -7,6 +7,7 @@ import { useSystem } from '@/store/systemStore';
 import { useGallery } from '@/store/galleryStore';
 import { usePlayer } from '@/store/playerStore';
 import { spawnBurst } from '@/services/fx';
+import { useAch } from '@/store/achStore';
 import { useWindows } from '@/store/windowStore';
 import { setWallpaperHere, wallpaperFor } from '@/services/desks';
 import { Icon } from '@/components/Icon';
@@ -115,6 +116,7 @@ export function Gallery(_: AppProps) {
 
   const startSlideshow = () => {
     setSlide(true);
+    useAch.getState().flag('slideshow');
     setZoom(HOME);
     // "with music": start the Player if nothing is playing.
     const st = usePlayer.getState();
@@ -160,7 +162,7 @@ export function Gallery(_: AppProps) {
   const onPointerUp = (e: RPointerEvent) => {
     const moved = drag.current?.moved;
     drag.current = null;
-    if (!moved && zoom.scale <= 1) spawnBurst(e.clientX, e.clientY, 8);
+    if (!moved && zoom.scale <= 1) { spawnBurst(e.clientX, e.clientY, 8); useAch.getState().bump('sparkles'); }
   };
 
   const onKey = (e: RKeyboardEvent) => {

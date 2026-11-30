@@ -3,7 +3,9 @@ import type { AppProps } from '../AppView';
 import { usePlayer } from '@/store/playerStore';
 import { useSystem } from '@/store/systemStore';
 import { resolveTrackUrl, type TrackMeta } from '@/services/library';
-import { RhythmGame, WINDOWS, generateChart, type Difficulty, type Judgement, type Lane } from '@/services/rhythm';
+import { RhythmGame, WINDOWS, comboMilestone, comboTier, generateChart, type Difficulty, type Judgement, type Lane } from '@/services/rhythm';
+import { MIKU_PHOTOS } from '@/services/art';
+import { loadBoard, submitScore, type Board } from '@/services/leaderboard';
 import { loadJSON, saveJSON } from '@/services/storage';
 import { hashString, cls, fmtTime } from '@/services/util';
 import { playSfx } from '@/services/sfx';
@@ -20,6 +22,7 @@ interface Prefs {
   speed: number;
   offsetMs: number;
   bpm: number;
+  bg: boolean;
 }
 
 const FEEDBACK: Record<Judgement, string> = { perfect: 'PERFECT', great: 'GREAT', good: 'GOOD', miss: 'MISS' };
@@ -30,11 +33,12 @@ export function Arcade(_: AppProps) {
   const unlocked = useSystem((s) => s.unlocked);
   const [trackId, setTrackId] = useState('demo-circuit');
   const [diff, setDiff] = useState<Difficulty>('normal');
-  const [prefs, setPrefs] = useState<Prefs>(() => loadJSON<Prefs>(PREF_KEY, { speed: 1, offsetMs: 0, bpm: 120 }));
+  const [prefs, setPrefs] = useState<Prefs>(() => ({ bg: true, speed: 1, offsetMs: 0, bpm: 120, ...loadJSON<Partial<Prefs>>(PREF_KEY, {}) }));
   const [phase, setPhase] = useState<Phase>('menu');
   const [count, setCount] = useState(3);
   const [hud, setHud] = useState({ score: 0, combo: 0, acc: 100, last: '' as '' | Judgement });
-  const [result, setResult] = useState<null | { score: number; grade: string; accuracy: number; maxCombo: number; perfect: number; great: number; good: number; miss: number; fullCombo: boolean; isBest: boolean; unlocked: string[] }>(null);
+  const [result, setResult] = useState<null | { score: number; grade: string; accuracy: number; maxCombo: number; perfect: number; great: number; good: number; miss: number; fullCombo: boolean; isBest: boolean; unlocked: string[]; rank: number }>(null);
+  const [board, setBoard] = useState<Board>(() => loadBoard());
   const [err, setErr] = useState('');
 
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -44,6 +48,8 @@ export function Arcade(_: AppProps) {
   const clock = useRef({ fallback: false, start: 0, pausedAt: 0 });
   const pressed = useRef<number[]>([0, 0, 0, 0]);
   const flash = useRef<{ lane: number; j: Judgement; at: number } | null>(null);
+  const bgImg = useRef<HTMLImageElement | null>(null);
+  const fxRef = useRef<{ parts: Array<{ x: number; y: number; vx: number; vy: number; t0: number; col: string }>; rings: Array<{ x: number; t0: number }>; milestone: { text: string; at: number } | null; shakeUntil: number }>({ parts: [], rings: [], milestone: null, shakeUntil: 0 });
   const phaseRef = useRef<Phase>('menu');
   phaseRef.current = phase;
   const prefsRef = useRef(prefs);
@@ -89,7 +95,9 @@ export function Arcade(_: AppProps) {
       got.push('Full Combo badge');
       sys.notify('Full Combo!', 'Not a single miss. Impressive.', 'secret');
     }
-    setResult({ score: r.score, grade: r.grade, accuracy: r.accuracy, maxCombo: r.maxCombo, perfect: r.perfect, great: r.great, good: r.good, miss: r.miss, fullCombo: r.fullCombo, isBest, unlocked: got });
+    const rank = r.score > 0 ? submitScore(scoreKey, { name: sys.settings.username || 'guest', score: r.score, grade: r.grade, accuracy: r.accuracy, combo: r.maxCombo, at: Date.now() }) : 0;
+    setBoard(loadBoard());
+    setResult({ score: r.score, grade: r.grade, accuracy: r.accuracy, maxCombo: r.maxCombo, perfect: r.perfect, great: r.great, good: r.good, miss: r.miss, fullCombo: r.fullCombo, isBest, unlocked: got, rank });
     setPhase('results');
     playSfx(r.grade === 'D' ? 'error' : 'unlock');
   }, [scoreKey]);
@@ -117,6 +125,30 @@ export function Arcade(_: AppProps) {
     const speed = h * 0.75 * prefsRef.current.speed;
 
     ctx.clearRect(0, 0, w, h);
+    const fx = fxRef.current;
+    const nowMs = performance.now();
+    const reduced = prefersReducedMotion();
+    const tier = comboTier(g.stats.combo);
+    ctx.save();
+    if (!reduced && fx.shakeUntil > nowMs) {
+      const k = (fx.shakeUntil - nowMs) / 350;
+      ctx.translate((Math.random() - 0.5) * 10 * k, (Math.random() - 0.5) * 10 * k);
+    }
+    const bg = bgImg.current;
+    if (prefsRef.current.bg && bg && bg.complete && bg.naturalWidth) {
+      // "cover" fit, slowly zooming with the combo tier
+      const sc = Math.max(w / bg.naturalWidth, h / bg.naturalHeight) * (1.02 + tier * 0.015);
+      const iw = bg.naturalWidth * sc;
+      const ih = bg.naturalHeight * sc;
+      ctx.globalAlpha = 0.4 + tier * 0.05;
+      ctx.drawImage(bg, (w - iw) / 2, (h - ih) / 2, iw, ih);
+      ctx.globalAlpha = 1;
+      const shade = ctx.createLinearGradient(0, 0, 0, h);
+      shade.addColorStop(0, 'rgba(2,10,13,0.55)');
+      shade.addColorStop(1, 'rgba(2,10,13,0.8)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, w, h);
+    }
     for (let i = 0; i < 4; i++) {
       const x = x0 + i * laneW;
       const p = pressed.current[i];
@@ -180,14 +212,71 @@ export function Arcade(_: AppProps) {
       }
       ctx.globalAlpha = 1;
     }
+    // Combo effects: particles from hits, shockwave rings and a milestone banner.
+    if (!reduced) {
+      fx.parts = fx.parts.filter((p) => nowMs - p.t0 < 700);
+      for (const p of fx.parts) {
+        const k = (nowMs - p.t0) / 700;
+        ctx.globalAlpha = 1 - k;
+        ctx.fillStyle = p.col;
+        ctx.fillRect(p.x + p.vx * k * 60, p.y + p.vy * k * 60 + k * k * 30, 4, 4);
+      }
+      fx.rings = fx.rings.filter((r) => nowMs - r.t0 < 650);
+      for (const r of fx.rings) {
+        const k = (nowMs - r.t0) / 650;
+        ctx.globalAlpha = 0.8 * (1 - k);
+        ctx.strokeStyle = k < 0.5 ? b : a;
+        ctx.lineWidth = 4 * (1 - k) + 1;
+        ctx.beginPath();
+        ctx.arc(w / 2, hitY, 20 + k * Math.max(w, h) * 0.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (fx.milestone && nowMs - fx.milestone.at < 900) {
+      const k = (nowMs - fx.milestone.at) / 900;
+      ctx.globalAlpha = Math.min(1, (1 - k) * 2);
+      ctx.fillStyle = '#fff';
+      ctx.shadowColor = b;
+      ctx.shadowBlur = 24;
+      ctx.font = `bold ${Math.round(34 + (reduced ? 0 : (1 - k) * 18))}px monospace`;
+      ctx.textAlign = 'center';
+      ctx.fillText(fx.milestone.text, w / 2, h * 0.38 - k * 20);
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
   }, []);
+
+  const spawnHitFx = (lane: number) => {
+    const c = canvas.current;
+    if (!c) return;
+    const w = c.clientWidth;
+    const h = c.clientHeight;
+    const laneW = Math.min(88, w / 4.4);
+    const x = (w - laneW * 4) / 2 + lane * laneW + laneW / 2;
+    const y = h * 0.82;
+    const t0 = performance.now();
+    for (let i = 0; i < 7; i++) fxRef.current.parts.push({ x, y, vx: (Math.random() - 0.5) * 2, vy: -Math.random() * 2.2, t0, col: Math.random() < 0.5 ? '#B6FFEF' : lane % 2 ? '#F58DB2' : '#39C5BB' });
+  };
+  const celebrate = (ms: number) => {
+    const t0 = performance.now();
+    fxRef.current.milestone = { text: `${ms} COMBO!`, at: t0 };
+    fxRef.current.rings.push({ x: 0, t0 });
+    if (ms >= 50) fxRef.current.shakeUntil = t0 + 350;
+    playSfx('unlock');
+  };
 
   const press = useCallback((lane: Lane) => {
     const g = game.current;
     if (!g || phaseRef.current !== 'playing') return;
     pressed.current[lane] = performance.now() + 110;
+    const prevCombo = g.stats.combo;
     const j = g.press(lane, now());
     if (j) {
+      if (j !== 'miss') spawnHitFx(lane);
+      const ms = comboMilestone(prevCombo, g.stats.combo);
+      if (ms) celebrate(ms);
       flash.current = { lane, j, at: performance.now() };
       playSfx('hit');
       syncHud(j);
@@ -279,6 +368,12 @@ export function Arcade(_: AppProps) {
     const notes = generateChart({ bpm, duration, startBeat: track.chartStartBeat ?? 4, difficulty: diff, seed: hashString(track.id) });
     if (notes.length === 0) return setErr('Track too short to build a chart.');
     game.current = new RhythmGame(notes, diff);
+    fxRef.current = { parts: [], rings: [], milestone: null, shakeUntil: 0 };
+    const photo = MIKU_PHOTOS[hashString(track.id) % MIKU_PHOTOS.length];
+    const im = new Image();
+    im.onload = () => { bgImg.current = im; };
+    im.onerror = () => { bgImg.current = null; };
+    im.src = photo.url;
     flash.current = null;
     setHud({ score: 0, combo: 0, acc: 100, last: '' });
     setResult(null);
@@ -356,6 +451,7 @@ export function Arcade(_: AppProps) {
               <input type="range" min={-150} max={150} step={5} value={prefs.offsetMs} onChange={(e) => updatePref({ offsetMs: Number(e.target.value) })} aria-label="Audio offset" />
               <span>{prefs.offsetMs} ms</span>
             </label>
+            <label className="st-check"><input type="checkbox" checked={prefs.bg} onChange={(e) => updatePref({ bg: e.target.checked })} /> Illustration background</label>
             {best && <p>Best: <b>{best.score.toLocaleString()}</b> · {best.grade} · {(best.accuracy * 100).toFixed(1)}% · {best.combo} combo</p>}
             <button className="btn primary big" onClick={() => void start()} data-testid="arcade-start">▶ START</button>
             {err && <p role="alert" style={{ color: 'var(--danger)' }}>{err}</p>}
@@ -366,6 +462,27 @@ export function Arcade(_: AppProps) {
             </ul>
           </section>
         </div>
+        <section data-testid="leaderboard">
+          <h3>Leaderboard <span className="dim">· {track?.title} · {diff}</span></h3>
+          {(board[scoreKey] ?? []).length === 0 ? (
+            <p className="dim">No runs yet — be the first on the board.</p>
+          ) : (
+            <table className="ac-table">
+              <tbody>
+                {(board[scoreKey] ?? []).map((e, i) => (
+                  <tr key={e.at}>
+                    <td>#{i + 1}</td>
+                    <td>{e.name}</td>
+                    <td>{e.score.toLocaleString()}</td>
+                    <td>{e.grade}</td>
+                    <td>{(e.accuracy * 100).toFixed(1)}%</td>
+                    <td className="dim">{e.combo}x</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
         {scores.length > 0 && (
           <section>
             <h3>High scores</h3>
@@ -396,6 +513,7 @@ export function Arcade(_: AppProps) {
         <h2>RESULTS</h2>
         <div className={`grade g-${result.grade}`}>{result.grade}</div>
         <div className="score">{result.score.toLocaleString()}{result.isBest && <em> NEW BEST</em>}</div>
+        {result.rank > 0 && <p className="ok" data-testid="arcade-rank">Leaderboard rank #{result.rank}</p>}
         <table className="ac-table">
           <tbody>
             <tr><td>Perfect</td><td>{result.perfect}</td><td>Accuracy</td><td>{(result.accuracy * 100).toFixed(1)}%</td></tr>

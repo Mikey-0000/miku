@@ -80,3 +80,36 @@ test('accuracy and grades', () => {
   assert.equal(gradeFor(0.55), 'C');
   assert.equal(gradeFor(0.2), 'D');
 });
+
+import { comboMilestone, comboTier } from '../../src/services/rhythm';
+import { insertEntry, BOARD_SIZE, type BoardEntry } from '../../src/services/leaderboard';
+
+test('combo milestones fire once when crossed', () => {
+  assert.equal(comboMilestone(9, 10), 10);
+  assert.equal(comboMilestone(10, 11), null);
+  assert.equal(comboMilestone(24, 25), 25);
+  assert.equal(comboMilestone(40, 120), 100); // biggest crossed
+  assert.equal(comboMilestone(30, 0), null);
+  assert.equal(comboTier(0), 0);
+  assert.equal(comboTier(25), 2);
+  assert.equal(comboTier(999), 6);
+});
+
+const e = (score: number, at: number): BoardEntry => ({ name: 'guest', score, grade: 'A', accuracy: 0.9, combo: 10, at });
+
+test('leaderboard keeps the top 10 sorted, ties go to the earlier run', () => {
+  let board = {};
+  let last = 0;
+  for (let i = 1; i <= 12; i++) ({ board } = insertEntry(board, 'k', e(i * 100, i)));
+  const list = (board as Record<string, BoardEntry[]>).k;
+  assert.equal(list.length, BOARD_SIZE);
+  assert.equal(list[0].score, 1200);
+  assert.equal(list[BOARD_SIZE - 1].score, 300);
+  const r = insertEntry(board, 'k', e(700, 99));
+  assert.equal(r.rank, 7, 'ties with the existing 700 lose to the earlier run');
+  assert.equal(insertEntry(board, 'k', e(10, 100)).rank, 0, 'too low to place');
+  const tie = insertEntry(board, 'k', e(700, 0));
+  assert.equal(tie.rank, 6, 'earlier timestamp wins the tie');
+  assert.equal(insertEntry({}, 'other', e(5, 1)).rank, 1);
+  void last;
+});

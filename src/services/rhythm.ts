@@ -176,3 +176,19 @@ export class RhythmGame {
     return { ...this.stats, accuracy: acc, grade: gradeFor(acc), fullCombo: this.stats.miss === 0 && this.total > 0 };
   }
 }
+
+/** Combo thresholds that trigger a celebration effect. */
+export const COMBO_MILESTONES = [10, 25, 50, 100, 200, 300];
+
+/** The milestone crossed when going from `prev` to `next` combo, or null. */
+export function comboMilestone(prev: number, next: number): number | null {
+  if (next <= prev) return null;
+  let hit: number | null = null;
+  for (const m of COMBO_MILESTONES) if (prev < m && next >= m) hit = m;
+  return hit;
+}
+
+/** 0..5 intensity tier used to scale visual effects with the current combo. */
+export function comboTier(combo: number): number {
+  return COMBO_MILESTONES.filter((m) => combo >= m).length;
+}

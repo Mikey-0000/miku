@@ -167,6 +167,9 @@ if (await page.locator('.win[data-app=arcade]').count()) {
   await page.waitForSelector('[data-testid=arcade-results]', { timeout: 90000 });
   const res = await page.textContent('[data-testid=arcade-results]');
   check('rhythm game scores a perfect run (S rank)', /^\s*RESULTS\s*S/i.test(res.replace(/\s+/g, ''))||/RESULTSS/.test(res.replace(/\s+/g,'')), res.replace(/\s+/g, ' ').slice(0, 60));
+  check('arcade run lands on the local leaderboard (rank #1)', /Leaderboard rank #1/.test(res));
+  const board = await page.evaluate(() => JSON.parse(localStorage.getItem('miku-os:arcade-board:v1') || '{}'));
+  check('leaderboard persisted to localStorage', Object.values(board).flat().length === 1);
   await page.screenshot({ path: SHOTS + '04-arcade-results.png' });
 } else check('arcade opens from start menu', false);
 
