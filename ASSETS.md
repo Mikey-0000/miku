@@ -3,20 +3,20 @@
 Nothing is downloaded at runtime; the app makes no external network requests.
 
 ## Miku collection (`public/miku/`)
-Ten illustrations supplied by the repository owner (@Mikey0000), served **unmodified at their original resolution** (no resizing or recompression):
+Ten illustrations supplied by the repository owner (@Mikey0000), originals are kept in `assets-src/miku-originals/` (not deployed). The deployed files in `public/miku/` are 2× Lanczos upscales with light unsharp-masking (JPEG q92) — this makes them look cleaner but does not add real detail. Replace them with genuinely high-resolution art for true HD. Original sizes:
 
 | File | Size |
 |---|---|
-| `miku-01.png` | 1051 × 779 |
-| `miku-02.png` | 736 × 552 (credit visible in image: TEL O) |
-| `miku-03.png` | 736 × 552 |
-| `miku-04.png` | 600 × 390 |
-| `miku-05.png` | 736 × 1059 |
-| `miku-06.png` | 736 × 736 |
-| `miku-07.png` | 736 × 736 |
-| `miku-08.png` | 800 × 789 |
-| `miku-09.png` | 736 × 736 |
-| `miku-10.png` | 736 × 736 |
+| `miku-01` | 1051 × 779 |
+| `miku-02` | 736 × 552 (credit visible in image: TEL O) |
+| `miku-03` | 736 × 552 |
+| `miku-04` | 600 × 390 |
+| `miku-05` | 736 × 1059 |
+| `miku-06` | 736 × 736 |
+| `miku-07` | 736 × 736 |
+| `miku-08` | 800 × 789 |
+| `miku-09` | 736 × 736 |
+| `miku-10` | 736 × 736 |
 
 They appear on the lock screen, in the Gallery and in Settings → Wallpaper. These are fan illustrations whose copyright belongs to their respective artists, and Hatsune Miku belongs to Crypton Future Media. Confirm you have permission to publish them (or replace them with art you own) before making the repository or site public. Missing files fall back gracefully.
 

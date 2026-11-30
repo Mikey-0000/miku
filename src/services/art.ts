@@ -88,16 +88,16 @@ function scene(kind: 'circuit' | 'sakura' | 'snow' | 'glitch' | 'stage' | 'leek'
 
 /** Miku collection: user-supplied illustrations in public/miku/, served unmodified at original resolution. */
 export const MIKU_PHOTOS: Artwork[] = [
-  { id: 'miku-01', title: 'Headphones', jp: 'ヘッドホン', url: './miku/miku-01.png' },
-  { id: 'miku-02', title: 'Chaining Intention', jp: 'ハチュネ', url: './miku/miku-02.png' },
-  { id: 'miku-03', title: 'Vocaloid 2', jp: 'ボーカロイド', url: './miku/miku-03.png' },
-  { id: 'miku-04', title: 'Music Note', jp: '音符', url: './miku/miku-04.png' },
-  { id: 'miku-05', title: 'Teal Portrait', jp: 'ポートレート', url: './miku/miku-05.png' },
-  { id: 'miku-06', title: 'Heart', jp: 'ハート', url: './miku/miku-06.png' },
-  { id: 'miku-07', title: 'Daydream', jp: '夢うつつ', url: './miku/miku-07.png' },
-  { id: 'miku-08', title: 'Snow Night', jp: '雪夜', url: './miku/miku-08.png' },
-  { id: 'miku-09', title: 'Window Seat', jp: '窓辺', url: './miku/miku-09.png' },
-  { id: 'miku-10', title: 'Wink', jp: 'ウィンク', url: './miku/miku-10.png' },
+  { id: 'miku-01', title: 'Headphones', jp: 'ヘッドホン', url: './miku/miku-01.jpg' },
+  { id: 'miku-02', title: 'Chaining Intention', jp: 'ハチュネ', url: './miku/miku-02.jpg' },
+  { id: 'miku-03', title: 'Vocaloid 2', jp: 'ボーカロイド', url: './miku/miku-03.jpg' },
+  { id: 'miku-04', title: 'Music Note', jp: '音符', url: './miku/miku-04.jpg' },
+  { id: 'miku-05', title: 'Teal Portrait', jp: 'ポートレート', url: './miku/miku-05.jpg' },
+  { id: 'miku-06', title: 'Heart', jp: 'ハート', url: './miku/miku-06.jpg' },
+  { id: 'miku-07', title: 'Daydream', jp: '夢うつつ', url: './miku/miku-07.jpg' },
+  { id: 'miku-08', title: 'Snow Night', jp: '雪夜', url: './miku/miku-08.jpg' },
+  { id: 'miku-09', title: 'Window Seat', jp: '窓辺', url: './miku/miku-09.jpg' },
+  { id: 'miku-10', title: 'Wink', jp: 'ウィンク', url: './miku/miku-10.jpg' },
 ];
 
 export const ARTWORKS: Artwork[] = [
