@@ -19,6 +19,7 @@ export interface Settings {
   fontScale: number; // 0.9 .. 1.3
   companion: boolean;
   fastBoot: boolean;
+  deskWallpapers: Record<string, string>; // per virtual desktop wallpaper (desk 0 uses `wallpaper`)
   slideshowSecs: number; // seconds per image in the Miku slideshow wallpaper
   parallax: boolean;
   sparkles: boolean; // click-to-react particles
@@ -58,6 +59,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fontScale: 1,
   companion: true,
   fastBoot: false,
+  deskWallpapers: {},
   slideshowSecs: 12,
   parallax: true,
   sparkles: true,
@@ -86,6 +88,7 @@ interface SystemState extends Persisted {
   history: Toast[];
   startOpen: boolean;
   showShortcuts: boolean;
+  taskView: boolean;
   overlay: null | 'concert' | 'resonance' | 'leek' | 'glitch';
   setPhase: (p: Phase) => void;
   setSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
@@ -99,6 +102,7 @@ interface SystemState extends Persisted {
   recordScore: (key: string, entry: Persisted['highScores'][string]) => boolean;
   setStartOpen: (open: boolean) => void;
   setShowShortcuts: (open: boolean) => void;
+  setTaskView: (open: boolean) => void;
   setOverlay: (o: SystemState['overlay']) => void;
   powerCycle: (mode: 'shutdown' | 'reboot') => void;
   resetAll: () => void;
@@ -121,6 +125,7 @@ export const useSystem = create<SystemState>()((set, get) => ({
   history: [],
   startOpen: false,
   showShortcuts: false,
+  taskView: false,
   overlay: null,
 
   setPhase: (phase) => set({ phase, startOpen: false }),
@@ -183,6 +188,7 @@ export const useSystem = create<SystemState>()((set, get) => ({
 
   setStartOpen: (startOpen) => set({ startOpen }),
   setShowShortcuts: (showShortcuts) => set({ showShortcuts }),
+  setTaskView: (taskView) => set({ taskView, startOpen: false }),
   setOverlay: (overlay) => set({ overlay }),
 
   powerCycle: (mode) => set({ phase: 'shutdown', rebooting: mode === 'reboot', startOpen: false }),

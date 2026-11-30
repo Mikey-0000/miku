@@ -160,3 +160,7 @@
   backdrop-filter: none;
   border-width: 2px;
 }
+
+/* Virtual desktops & snapping */
+.win.offdesk { display: none; }
+.snap-preview { position: absolute; z-index: 2; pointer-events: none; background: rgba(var(--accent-rgb), 0.16); border: 2px solid var(--accent); box-shadow: var(--glow), inset 0 0 40px rgba(var(--accent-rgb), 0.2); transition: left 0.14s ease, top 0.14s ease, width 0.14s ease, height 0.14s ease; }

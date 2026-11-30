@@ -16,6 +16,9 @@ export const SHORTCUTS: Array<{ keys: string; desc: string }> = [
   { keys: 'Alt + ↓', desc: 'Minimise the active window' },
   { keys: 'Alt + Enter', desc: 'Maximise / restore the active window' },
   { keys: 'Alt + D', desc: 'Show desktop (minimise all)' },
+  { keys: 'Alt + ← / →', desc: 'Snap the active window to the left / right half' },
+  { keys: 'Alt + 1–4', desc: 'Switch virtual desktop (Shift moves the active window)' },
+  { keys: 'Alt + V', desc: 'Task view (overview of windows and desktops)' },
   { keys: 'Alt + L', desc: 'Lock the screen' },
   { keys: 'Alt + /', desc: 'Show this shortcut sheet' },
   { keys: 'Esc', desc: 'Close menus and the Start menu' },
@@ -48,6 +51,15 @@ export function useShortcuts(enabled: boolean) {
         case 'Enter': if (wins.activeId) wins.toggleMaximize(wins.activeId); break;
         case 'KeyD': wins.minimizeAll(); break;
         case 'KeyL': sys.setPhase('lock'); break;
+        case 'KeyV': sys.setTaskView(!sys.taskView); break;
+        case 'ArrowLeft': if (wins.activeId) wins.snap(wins.activeId, 'left'); break;
+        case 'ArrowRight': if (wins.activeId) wins.snap(wins.activeId, 'right'); break;
+        case 'Digit1': case 'Digit2': case 'Digit3': case 'Digit4': {
+          const d = Number(e.code.slice(5)) - 1;
+          if (e.shiftKey && wins.activeId) wins.moveToDesk(wins.activeId, d);
+          else wins.switchDesk(d);
+          break;
+        }
         case 'Slash': sys.setShowShortcuts(!sys.showShortcuts); break;
         default: handled = false;
       }

@@ -1,4 +1,5 @@
 import { MiniPlayer } from './MiniPlayer';
+import { DESK_COUNT } from '@/store/windowLogic';
 import { useEffect, useState } from 'react';
 import { useWindows } from '@/store/windowStore';
 import { useSystem } from '@/store/systemStore';
@@ -25,7 +26,9 @@ function useOnline() {
 }
 
 export function Taskbar({ notifOpen, setNotifOpen }: { notifOpen: boolean; setNotifOpen: (b: boolean) => void }) {
-  const windows = useWindows((s) => s.windows);
+  const allWindows = useWindows((s) => s.windows);
+  const desk = useWindows((s) => s.desk);
+  const windows = allWindows.filter((w) => w.desk === desk);
   const activeId = useWindows((s) => s.activeId);
   const { taskbarToggle, close, minimize, minimizeAll } = useWindows.getState();
   const startOpen = useSystem((s) => s.startOpen);
@@ -75,6 +78,17 @@ export function Taskbar({ notifOpen, setNotifOpen }: { notifOpen: boolean; setNo
             </button>
           );
         })}
+      </div>
+      <div className="desks" role="toolbar" aria-label="Virtual desktops">
+        {Array.from({ length: DESK_COUNT }, (_, d) => {
+          const n = allWindows.filter((w) => w.desk === d).length;
+          return (
+            <button key={d} className={cls('desk-btn', d === desk && 'on', n > 0 && 'has')} aria-pressed={d === desk} aria-label={`Desktop ${d + 1}${n ? `, ${n} windows` : ''}`} title={`Desktop ${d + 1} (Alt+${d + 1})`} data-desk={d} onClick={() => useWindows.getState().switchDesk(d)}>
+              {d + 1}
+            </button>
+          );
+        })}
+        <button className="desk-btn" aria-label="Task view" title="Task view (Alt+V)" data-testid="taskview-btn" onClick={() => useSystem.getState().setTaskView(!useSystem.getState().taskView)}>▦</button>
       </div>
       <div className="tray">
         <MiniPlayer />

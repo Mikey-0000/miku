@@ -1,5 +1,7 @@
 import { memo, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { useWindows, viewport } from '@/store/windowStore';
+import { useSnap } from '@/store/snapStore';
+import { snapZoneAt, DESK_COUNT } from '@/store/windowLogic';
 import { appById } from '@/data/apps';
 import { AppView } from '@/apps/AppView';
 import { Icon } from '@/components/Icon';
@@ -14,6 +16,10 @@ const isMobile = () => window.matchMedia('(max-width: 720px)').matches;
 function WindowImpl({ id }: { id: string }) {
   const win = useWindows((s) => s.windows.find((w) => w.id === id));
   const active = useWindows((s) => s.activeId === id);
+  const offDesk = useWindows((s) => {
+    const w = s.windows.find((x) => x.id === id);
+    return !!w && w.desk !== s.desk;
+  });
   const { focus, minimize, toggleMaximize, close, move, resize } = useWindows.getState();
   const [dragging, setDragging] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -41,14 +47,31 @@ function WindowImpl({ id }: { id: string }) {
   const startDrag = (e: RPointerEvent) => {
     if (e.button !== 0 || isMobile() || (e.target as HTMLElement).closest('.wbtns')) return;
     focus(id);
-    if (win.maximized) return;
     const sx = e.clientX;
     const sy = e.clientY;
-    const ox = win.x;
-    const oy = win.y;
+    let ox = win.x;
+    let oy = win.y;
+    let lifted = !(win.maximized || win.snapped);
     setDragging(true);
-    const mv = (ev: PointerEvent) => move(id, ox + ev.clientX - sx, oy + ev.clientY - sy);
-    const up = () => {
+    const mv = (ev: PointerEvent) => {
+      const st = useWindows.getState();
+      if (!lifted) {
+        // Dragging a snapped / maximised window pulls it back to its normal size under the pointer.
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+        st.unsnap(id, ev.clientX, ev.clientY);
+        const w = useWindows.getState().windows.find((x) => x.id === id);
+        if (!w) return;
+        ox = w.x - (ev.clientX - sx);
+        oy = w.y - (ev.clientY - sy);
+        lifted = true;
+      }
+      move(id, ox + ev.clientX - sx, oy + ev.clientY - sy);
+      useSnap.getState().set(snapZoneAt(ev.clientX, ev.clientY, viewport()));
+    };
+    const up = (ev: PointerEvent) => {
+      const zone = lifted ? snapZoneAt(ev.clientX, ev.clientY, viewport()) : null;
+      useSnap.getState().set(null);
+      if (zone && ev.type === 'pointerup') useWindows.getState().snap(id, zone);
       setDragging(false);
       window.removeEventListener('pointermove', mv);
       window.removeEventListener('pointerup', up);
@@ -99,7 +122,7 @@ function WindowImpl({ id }: { id: string }) {
 
   return (
     <section
-      className={cls('win', active && 'active', win.minimized && 'min', win.maximized && 'max', dragging && 'dragging', closing && 'closing', tween && 'tween')}
+      className={cls('win', offDesk && 'offdesk', active && 'active', win.minimized && 'min', win.maximized && 'max', dragging && 'dragging', closing && 'closing', tween && 'tween')}
       style={{ left: win.x, top: win.y, width: win.w, height: win.h, zIndex: win.z }}
       role="dialog"
       aria-label={win.title}
@@ -116,6 +139,11 @@ function WindowImpl({ id }: { id: string }) {
           openMenu(e, [
             { label: win.maximized ? 'Restore' : 'Maximize', onSelect: () => toggleMaximize(id) },
             { label: 'Minimize', onSelect: () => minimize(id) },
+            { separator: true },
+            { label: 'Snap left', onSelect: () => useWindows.getState().snap(id, 'left') },
+            { label: 'Snap right', onSelect: () => useWindows.getState().snap(id, 'right') },
+            { separator: true },
+            ...Array.from({ length: DESK_COUNT }, (_, d) => ({ label: `Move to Desktop ${d + 1}`, disabled: d === win.desk, onSelect: () => useWindows.getState().moveToDesk(id, d) })),
             { separator: true },
             { label: 'Close', onSelect: requestClose },
           ])

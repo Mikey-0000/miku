@@ -93,3 +93,72 @@ test('minimiseAll hides everything', () => {
   assert.ok(s.windows.every((w) => w.minimized));
   assert.equal(s.activeId, null);
 });
+
+// ── snapping & virtual desktops ──
+test('snap zones: edges halve, corners quarter, top maximises', () => {
+  assert.equal(W.snapZoneAt(2, 300, vp), 'left');
+  assert.equal(W.snapZoneAt(1278, 300, vp), 'right');
+  assert.equal(W.snapZoneAt(600, 2, vp), 'max');
+  assert.equal(W.snapZoneAt(2, 2, vp), 'tl');
+  assert.equal(W.snapZoneAt(1278, 2, vp), 'tr');
+  assert.equal(W.snapZoneAt(2, 750, vp), 'bl');
+  assert.equal(W.snapZoneAt(640, 400, vp), null);
+  assert.deepEqual(W.snapRect('left', vp), { x: 0, y: 0, w: 640, h: 756 });
+  assert.deepEqual(W.snapRect('br', vp), { x: 640, y: 378, w: 640, h: 378 });
+});
+
+test('snap stores the original rect and unsnap restores size under the pointer', () => {
+  const a = W.openWindow(W.emptyState(), spec('a'), vp);
+  const orig = a.state.windows[0];
+  let s = W.snapWindow(a.state, a.id, 'left', vp);
+  assert.equal(s.windows[0].snapped, true);
+  assert.equal(s.windows[0].w, 640);
+  s = W.snapWindow(s, a.id, 'right', vp); // re-snapping keeps the *original* restore rect
+  assert.deepEqual(s.windows[0].restore, { x: orig.x, y: orig.y, w: orig.w, h: orig.h });
+  s = W.unsnapWindow(s, a.id, 900, 10, vp);
+  assert.equal(s.windows[0].w, orig.w);
+  assert.equal(s.windows[0].snapped, false);
+  assert.ok(s.windows[0].x < 900 && s.windows[0].x + s.windows[0].w > 900);
+});
+
+test('maximise toggle also un-snaps', () => {
+  const a = W.openWindow(W.emptyState(), spec('a'), vp);
+  let s = W.snapWindow(a.state, a.id, 'tl', vp);
+  s = W.toggleMaximize(s, a.id, vp);
+  assert.equal(s.windows[0].snapped, false);
+  assert.equal(s.windows[0].w, a.state.windows[0].w);
+});
+
+test('windows belong to the desktop they were opened on; switching changes focus', () => {
+  const a = W.openWindow(W.emptyState(), spec('a'), vp);
+  let s = W.switchDesk(a.state, 1);
+  assert.equal(s.desk, 1);
+  assert.equal(s.activeId, null);
+  const b = W.openWindow(s, spec('b'), vp);
+  assert.equal(b.state.windows.find((w) => w.id === b.id)!.desk, 1);
+  s = W.switchDesk(b.state, 0);
+  assert.equal(s.activeId, a.id);
+  assert.equal(W.cycleTarget(s, 1), a.id); // cycling ignores other desktops
+});
+
+test('single-instance windows on another desktop are pulled to the current one', () => {
+  const a = W.openWindow(W.emptyState(), spec('player', { single: true }), vp);
+  const s = W.switchDesk(a.state, 2);
+  const b = W.openWindow(s, spec('player', { single: true }), vp);
+  assert.equal(b.id, a.id);
+  assert.equal(b.state.windows[0].desk, 2);
+  assert.equal(b.state.windows.length, 1);
+});
+
+test('moveToDesk, closing and minimise-all respect desktops', () => {
+  let s = W.openWindow(W.emptyState(), spec('a'), vp).state;
+  const b = W.openWindow(s, spec('b'), vp);
+  s = W.moveToDesk(b.state, b.id, 3);
+  assert.equal(s.windows.find((w) => w.id === b.id)!.desk, 3);
+  assert.notEqual(s.activeId, b.id);
+  s = W.switchDesk(s, 3);
+  s = W.minimizeAll(s);
+  assert.equal(s.windows.find((w) => w.desk === 0)!.minimized, false);
+  assert.equal(s.windows.find((w) => w.desk === 3)!.minimized, true);
+  assert.equal(W.moveToDesk(s, b.id, 99).windows.find((w) => w.id === b.id)!.desk, W.DESK_COUNT - 1);
+});

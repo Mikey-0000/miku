@@ -3,7 +3,7 @@ import { engine } from '@/services/audioEngine';
 import { prefersReducedMotion } from '@/services/motion';
 
 /** Real-time audio visualisation: frequency bars + oscilloscope trace from the Web Audio AnalyserNode. */
-export function Visualizer({ playing }: { playing: boolean }) {
+export function Visualizer({ playing, testId = 'visualizer', className = 'viz' }: { playing: boolean; testId?: string; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -80,5 +80,5 @@ export function Visualizer({ playing }: { playing: boolean }) {
     };
   }, [playing]);
 
-  return <canvas ref={ref} className="viz" aria-label="Audio visualiser" role="img" data-testid="visualizer" />;
+  return <canvas ref={ref} className={className} aria-label="Audio visualiser" role="img" data-testid={testId} />;
 }

@@ -11,6 +11,7 @@ import { Desktop } from '@/components/desktop/Desktop';
 import { Taskbar, NotificationCenter } from '@/components/desktop/Taskbar';
 import { StartMenu } from '@/components/desktop/StartMenu';
 import { ContextMenu } from '@/components/desktop/ContextMenu';
+import { TaskView } from '@/components/desktop/TaskView';
 import { Toasts } from '@/components/desktop/Toasts';
 import { Overlays } from '@/components/desktop/Overlays';
 import { ShortcutsSheet } from '@/components/desktop/ShortcutsSheet';
@@ -51,6 +52,7 @@ export function App() {
       {phase === 'desktop' && (
         <>
           <Desktop />
+          <TaskView />
           <Taskbar notifOpen={notifOpen} setNotifOpen={setNotifOpen} />
           {startOpen && <StartMenu />}
           {notifOpen && <NotificationCenter onClose={() => setNotifOpen(false)} />}

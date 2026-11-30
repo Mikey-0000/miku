@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AppProps } from '../AppView';
 import { useSystem, type MotionPref } from '@/store/systemStore';
+import { useWindows } from '@/store/windowStore';
+import { setWallpaperHere, wallpaperFor } from '@/services/desks';
 import { CURSORS, DISCOVERIES, THEMES, WALLPAPERS } from '@/data/catalog';
 import { ARTWORKS } from '@/services/art';
 import { SCENES } from '@/services/wallpapers';
@@ -49,6 +51,8 @@ export function Settings({ props }: AppProps) {
   }, [tab]);
 
   const set = sys.setSetting;
+  const deskNow = useWindows((w) => w.desk);
+  const curWp = wallpaperFor(s, deskNow);
 
   return (
     <div className="st">
@@ -96,10 +100,10 @@ export function Settings({ props }: AppProps) {
                 return (
                   <button
                     key={w.id}
-                    className={cls('st-card wpc', s.wallpaper === w.id && 'on', !open && 'locked')}
+                    className={cls('st-card wpc', curWp === w.id && 'on', !open && 'locked')}
                     disabled={!open}
-                    onClick={() => { set('wallpaper', w.id); playSfx('click'); }}
-                    aria-pressed={s.wallpaper === w.id}
+                    onClick={() => { setWallpaperHere(w.id); playSfx('click'); }}
+                    aria-pressed={curWp === w.id}
                     data-wallpaper={w.id}
                     title={open ? w.name : w.hint}
                   >
@@ -112,7 +116,7 @@ export function Settings({ props }: AppProps) {
             </div>
             <h3>Miku slideshow &amp; interaction</h3>
             <div className="st-grid wp">
-              <button className={cls('st-card wpc', s.wallpaper === 'slideshow' && 'on')} onClick={() => { set('wallpaper', 'slideshow'); playSfx('click'); }} aria-pressed={s.wallpaper === 'slideshow'} data-wallpaper="slideshow">
+              <button className={cls('st-card wpc', curWp === 'slideshow' && 'on')} onClick={() => { setWallpaperHere('slideshow'); playSfx('click'); }} aria-pressed={curWp === 'slideshow'} data-wallpaper="slideshow">
                 <img src={ARTWORKS[0].url} alt="" />
                 <b>Miku Slideshow</b>
                 <small className="dim jp">スライドショー</small>
@@ -128,13 +132,13 @@ export function Settings({ props }: AppProps) {
             <h3>Artwork &amp; your images</h3>
             <div className="st-grid wp">
               {ARTWORKS.map((a) => (
-                <button key={a.id} className={cls('st-card wpc', s.wallpaper === `art:${a.id}` && 'on')} onClick={() => set('wallpaper', `art:${a.id}`)} aria-pressed={s.wallpaper === `art:${a.id}`}>
+                <button key={a.id} className={cls('st-card wpc', curWp === `art:${a.id}` && 'on')} onClick={() => setWallpaperHere(`art:${a.id}`)} aria-pressed={curWp === `art:${a.id}`}>
                   <img src={a.url} alt="" />
                   <b>{a.title}</b>
                 </button>
               ))}
               {images.map((im) => (
-                <button key={im.id} className={cls('st-card wpc', s.wallpaper === `img:${im.id}` && 'on')} onClick={() => set('wallpaper', `img:${im.id}`)} aria-pressed={s.wallpaper === `img:${im.id}`}>
+                <button key={im.id} className={cls('st-card wpc', curWp === `img:${im.id}` && 'on')} onClick={() => setWallpaperHere(`img:${im.id}`)} aria-pressed={curWp === `img:${im.id}`}>
                   <ImgThumb blob={im.blob} />
                   <b>{im.name}</b>
                 </button>

@@ -24,6 +24,10 @@ interface WindowStore extends L.WindowsState {
   minimizeAll: () => void;
   cycle: (dir?: 1 | -1) => void;
   fit: () => void;
+  snap: (id: string, zone: L.SnapZone) => void;
+  unsnap: (id: string, px: number, py: number) => void;
+  moveToDesk: (id: string, desk: number) => void;
+  switchDesk: (desk: number) => void;
   reset: () => void;
 }
 
@@ -51,5 +55,9 @@ export const useWindows = create<WindowStore>()((set, get) => ({
     if (target) set((s) => L.focusWindow(s, target));
   },
   fit: () => set((s) => L.fitToViewport(s, viewport())),
+  snap: (id, zone) => set((s) => L.snapWindow(s, id, zone, viewport())),
+  unsnap: (id, px, py) => set((s) => L.unsnapWindow(s, id, px, py, viewport())),
+  moveToDesk: (id, desk) => set((s) => L.moveToDesk(s, id, desk)),
+  switchDesk: (desk) => set((s) => L.switchDesk(s, desk)),
   reset: () => set(L.emptyState()),
 }));

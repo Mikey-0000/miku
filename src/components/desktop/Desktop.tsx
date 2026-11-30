@@ -2,6 +2,14 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent as RMouseEvent } 
 import { spawnBurst } from '@/services/fx';
 import { prefersReducedMotion } from '@/services/motion';
 import { Wallpaper } from './Wallpaper';
+import { Widgets } from './Widgets';
+import { useWidgets, WIDGET_LABEL, SINGLETON, type WidgetKind } from '@/store/widgetStore';
+import { useWindows, viewport } from '@/store/windowStore';
+import { useSnap } from '@/store/snapStore';
+import { snapRect } from '@/store/windowLogic';
+import { wallpaperFor, setWallpaperHere } from '@/services/desks';
+import { addImage } from '@/services/images';
+import { usePlayer } from '@/store/playerStore';
 import { WindowLayer } from '@/components/windows/Window';
 import { Icon } from '@/components/Icon';
 import { Companion } from './Companion';
@@ -16,7 +24,12 @@ import { OS_JP } from '@/config/credits';
 import { cls } from '@/services/util';
 
 export function Desktop() {
-  const wallpaper = useSystem((s) => s.settings.wallpaper);
+  const settings = useSystem((s) => s.settings);
+  const desk = useWindows((s) => s.desk);
+  const wallpaper = wallpaperFor(settings, desk);
+  const widgets = useWidgets((s) => s.widgets);
+  const snapZone = useSnap((s) => s.zone);
+  const [dropping, setDropping] = useState(false);
   const root = useFs((s) => s.root);
   const [sel, setSel] = useState<string>('');
   const [bump, setBump] = useState(0);
@@ -53,6 +66,31 @@ export function Desktop() {
 
   const touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 
+  // Drop an image → wallpaper; drop audio → import and play.
+  const onDrop = async (e: DragEvent) => {
+    e.preventDefault();
+    setDropping(false);
+    const files = Array.from(e.dataTransfer?.files ?? []);
+    const sys = useSystem.getState();
+    const img = files.find((f) => f.type.startsWith('image/'));
+    const audio = files.filter((f) => f.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|flac|aac)$/i.test(f.name));
+    if (img) {
+      const rec = await addImage(img);
+      if (rec) {
+        setWallpaperHere(`img:${rec.id}`);
+        sys.notify('Wallpaper set', `${rec.name} (also saved in Gallery).`, 'success');
+      }
+    }
+    if (audio.length) {
+      const pl = usePlayer.getState();
+      const before = new Set(pl.tracks.map((t) => t.id));
+      const n = await pl.importFiles(audio);
+      const fresh = usePlayer.getState().tracks.find((t) => !before.has(t.id));
+      if (n && fresh) void usePlayer.getState().playTrack(fresh.id);
+    }
+    if (!img && !audio.length && files.length) sys.notify('Unsupported file', 'Drop an image to set a wallpaper or audio to play it.', 'warn');
+  };
+
   const newItem = (kind: 'dir' | 'file') => {
     const fs = useFs.getState();
     if (kind === 'dir') fs.mkdir(`/Desktop/${uniqueName(fs.root, '/Desktop', 'New Folder')}`);
@@ -68,6 +106,13 @@ export function Desktop() {
       { label: 'Open Terminal', onSelect: () => launch('terminal') },
       { label: 'Change Wallpaper…', onSelect: () => launch('settings', { tab: 'wallpaper' }) },
       { label: 'Refresh Wallpaper', onSelect: () => setBump((b) => b + 1) },
+      { label: 'Miku Slideshow wallpaper', onSelect: () => setWallpaperHere('slideshow') },
+      { separator: true },
+      { label: 'WIDGETS', header: true },
+      ...(['clock', 'mood', 'viz', 'notes'] as WidgetKind[]).map((k) => ({
+        label: SINGLETON.includes(k) ? `${widgets.some((w) => w.kind === k) ? '✓ ' : ''}${WIDGET_LABEL[k]}` : `+ ${WIDGET_LABEL[k]}`,
+        onSelect: () => (SINGLETON.includes(k) ? useWidgets.getState().toggle(k) : useWidgets.getState().add(k, { x: e.clientX, y: e.clientY })),
+      })),
       { separator: true },
       { label: 'THEME', header: true },
       ...THEMES.map((t) => ({ label: t.name, onSelect: () => setTheme(t.id) })),
@@ -84,6 +129,9 @@ export function Desktop() {
       data-testid="desktop"
       data-parallax={parallax && !prefersReducedMotion() ? 'on' : 'off'}
       onContextMenu={desktopMenu}
+      onDragOver={(e) => { e.preventDefault(); if (!dropping) setDropping(true); }}
+      onDragLeave={(e) => e.currentTarget === e.target && setDropping(false)}
+      onDrop={(e) => void onDrop(e as unknown as DragEvent)}
       onPointerDown={(e) => {
         setSel('');
         useSystem.getState().setStartOpen(false);
@@ -142,8 +190,11 @@ export function Desktop() {
           </button>
         ))}
       </div>
+      <Widgets />
       <WindowLayer />
       <Companion />
+    {snapZone && <div className="snap-preview" style={(() => { const r = snapRect(snapZone, viewport()); return { left: r.x, top: r.y, width: r.w, height: r.h }; })()} aria-hidden="true" />}
+      {dropping && <div className="drop-hint" aria-hidden="true">DROP IMAGE → WALLPAPER · AUDIO → PLAY</div>}
     </main>
   );
 }

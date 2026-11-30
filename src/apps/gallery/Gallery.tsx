@@ -7,6 +7,8 @@ import { useSystem } from '@/store/systemStore';
 import { useGallery } from '@/store/galleryStore';
 import { usePlayer } from '@/store/playerStore';
 import { spawnBurst } from '@/services/fx';
+import { useWindows } from '@/store/windowStore';
+import { setWallpaperHere, wallpaperFor } from '@/services/desks';
 import { Icon } from '@/components/Icon';
 import { cls } from '@/services/util';
 import type { StoredImage } from '@/components/desktop/Wallpaper';
@@ -34,7 +36,9 @@ export function Gallery(_: AppProps) {
   const [slide, setSlide] = useState(false);
   const [slideSecs, setSlideSecs] = useState(5);
   const [newTag, setNewTag] = useState('');
-  const wallpaper = useSystem((s) => s.settings.wallpaper);
+  const settings = useSystem((s) => s.settings);
+  const deskNow = useWindows((s) => s.desk);
+  const wallpaper = wallpaperFor(settings, deskNow);
   const { favs, tags: userTags, toggleFav, addTag, removeTag } = useGallery();
   const player = usePlayer((p) => ({ playing: p.playing, currentId: p.currentId, tracks: p.tracks }));
   const fileRef = useRef<HTMLInputElement>(null);
@@ -241,9 +245,9 @@ export function Gallery(_: AppProps) {
               <input className="input gl-newtag" value={newTag} onChange={(e) => setNewTag(e.target.value)} placeholder="+ tag" aria-label="Add tag" data-testid="tag-input" onKeyDown={(e) => { if (e.key === 'Enter') { addTag(cur.id, newTag, cur.base); setNewTag(''); } }} />
             </span>
             <span className="grow" />
-            <button className="btn primary" onClick={() => { useSystem.getState().setSetting('wallpaper', cur.wall); useSystem.getState().notify('Wallpaper set', cur.title, 'success'); }}>Set as wallpaper</button>
+            <button className="btn primary" onClick={() => { setWallpaperHere(cur.wall); useSystem.getState().notify('Wallpaper set', cur.title, 'success'); }}>Set as wallpaper</button>
             <button className="btn" onClick={() => void viewer.current?.requestFullscreen?.().catch(() => undefined)}>Fullscreen</button>
-            {cur.mine && <button className="btn danger" onClick={async () => { await removeImage(cur.id); if (wallpaper === cur.wall) useSystem.getState().setSetting('wallpaper', 'circuit'); close(); await refresh(); }}>Delete</button>}
+            {cur.mine && <button className="btn danger" onClick={async () => { await removeImage(cur.id); if (wallpaper === cur.wall) setWallpaperHere('circuit'); close(); await refresh(); }}>Delete</button>}
             <button className="btn" onClick={close}>Close</button>
           </div>
         </div>
