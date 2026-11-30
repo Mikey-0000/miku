@@ -1,0 +1,64 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useSystem } from '@/store/systemStore';
+import { useFs } from '@/store/fsStore';
+import { usePlayer } from '@/store/playerStore';
+import { useWindows } from '@/store/windowStore';
+import { useSystemEffects, useViewportFit } from '@/hooks/useSystemEffects';
+import { useShortcuts } from '@/hooks/useShortcuts';
+import { Boot, LockScreen, PowerOn, Shutdown } from '@/components/desktop/BootFlow';
+import { Desktop } from '@/components/desktop/Desktop';
+import { Taskbar, NotificationCenter } from '@/components/desktop/Taskbar';
+import { StartMenu } from '@/components/desktop/StartMenu';
+import { ContextMenu } from '@/components/desktop/ContextMenu';
+import { Toasts } from '@/components/desktop/Toasts';
+import { Overlays } from '@/components/desktop/Overlays';
+import { ShortcutsSheet } from '@/components/desktop/ShortcutsSheet';
+
+export function App() {
+  const phase = useSystem((s) => s.phase);
+  const startOpen = useSystem((s) => s.startOpen);
+  const crt = useSystem((s) => s.settings.crt);
+  const shortcuts = useSystem((s) => s.showShortcuts);
+  const [notifOpen, setNotifOpen] = useState(false);
+
+  useSystemEffects();
+  useShortcuts(phase === 'desktop');
+  useViewportFit(useCallback(() => useWindows.getState().fit(), []));
+
+  useEffect(() => {
+    void useFs.getState().hydrate();
+    void usePlayer.getState().init();
+  }, []);
+
+  // Block the native browser context menu everywhere inside the OS.
+  useEffect(() => {
+    const h = (e: MouseEvent) => {
+      const t = e.target as HTMLElement;
+      if (!t.closest('input, textarea')) e.preventDefault();
+    };
+    window.addEventListener('contextmenu', h);
+    return () => window.removeEventListener('contextmenu', h);
+  }, []);
+
+  return (
+    <>
+      {phase === 'poweroff' && <PowerOn />}
+      {phase === 'boot' && <Boot />}
+      {phase === 'lock' && <LockScreen />}
+      {phase === 'shutdown' && <Shutdown />}
+      {phase === 'desktop' && (
+        <>
+          <Desktop />
+          <Taskbar notifOpen={notifOpen} setNotifOpen={setNotifOpen} />
+          {startOpen && <StartMenu />}
+          {notifOpen && <NotificationCenter onClose={() => setNotifOpen(false)} />}
+          <Overlays />
+        </>
+      )}
+      {shortcuts && phase === 'desktop' && <ShortcutsSheet />}
+      <Toasts />
+      <ContextMenu />
+      {crt && <div className="crt" aria-hidden="true" />}
+    </>
+  );
+}

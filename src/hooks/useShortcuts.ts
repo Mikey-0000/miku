@@ -1,0 +1,59 @@
+// Global keyboard shortcuts (Alt-based so they never fight with typing or browser chrome).
+import { useEffect } from 'react';
+import { useSystem } from '@/store/systemStore';
+import { useWindows } from '@/store/windowStore';
+import { launch } from '@/services/launch';
+
+export const SHORTCUTS: Array<{ keys: string; desc: string }> = [
+  { keys: 'Alt + S', desc: 'Open / close the Start menu' },
+  { keys: 'Alt + T', desc: 'Open Terminal' },
+  { keys: 'Alt + E', desc: 'Open My Files' },
+  { keys: 'Alt + M', desc: 'Open MIKU Player' },
+  { keys: 'Alt + N', desc: 'Open Notepad' },
+  { keys: 'Alt + ,', desc: 'Open Settings' },
+  { keys: 'Alt + ` or Alt + J', desc: 'Cycle windows (Shift reverses)' },
+  { keys: 'Alt + W', desc: 'Close the active window' },
+  { keys: 'Alt + ↓', desc: 'Minimise the active window' },
+  { keys: 'Alt + Enter', desc: 'Maximise / restore the active window' },
+  { keys: 'Alt + D', desc: 'Show desktop (minimise all)' },
+  { keys: 'Alt + L', desc: 'Lock the screen' },
+  { keys: 'Alt + /', desc: 'Show this shortcut sheet' },
+  { keys: 'Esc', desc: 'Close menus and the Start menu' },
+];
+
+export function useShortcuts(enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return;
+    const onKey = (e: KeyboardEvent) => {
+      const sys = useSystem.getState();
+      const wins = useWindows.getState();
+      if (e.key === 'Escape') {
+        if (sys.showShortcuts) sys.setShowShortcuts(false);
+        else if (sys.startOpen) sys.setStartOpen(false);
+        return;
+      }
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      let handled = true;
+      switch (e.code) {
+        case 'KeyS': sys.setStartOpen(!sys.startOpen); break;
+        case 'KeyT': launch('terminal'); break;
+        case 'KeyE': launch('explorer'); break;
+        case 'KeyM': launch('player'); break;
+        case 'KeyN': launch('notepad'); break;
+        case 'Comma': launch('settings'); break;
+        case 'Backquote':
+        case 'KeyJ': wins.cycle(e.shiftKey ? -1 : 1); break;
+        case 'KeyW': if (wins.activeId) wins.close(wins.activeId); break;
+        case 'ArrowDown': if (wins.activeId) wins.minimize(wins.activeId); break;
+        case 'Enter': if (wins.activeId) wins.toggleMaximize(wins.activeId); break;
+        case 'KeyD': wins.minimizeAll(); break;
+        case 'KeyL': sys.setPhase('lock'); break;
+        case 'Slash': sys.setShowShortcuts(!sys.showShortcuts); break;
+        default: handled = false;
+      }
+      if (handled) e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [enabled]);
+}

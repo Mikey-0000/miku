@@ -1,0 +1,191 @@
+import { create } from './createStore';
+import { loadJSON, saveJSON, removeKey } from '@/services/storage';
+import { DISCOVERIES, THEMES, WALLPAPERS, type CursorId, type ThemeId } from '@/data/catalog';
+import { uid } from '@/services/util';
+
+export type Phase = 'poweroff' | 'boot' | 'lock' | 'desktop' | 'shutdown';
+export type MotionPref = 'system' | 'reduced' | 'full';
+
+export interface Settings {
+  theme: ThemeId;
+  wallpaper: string; // wallpaper id or "img:<imageKey>"
+  sound: boolean;
+  volume: number; // 0..1
+  startupSound: boolean;
+  cursor: CursorId;
+  motion: MotionPref;
+  crt: boolean;
+  highContrast: boolean;
+  fontScale: number; // 0.9 .. 1.3
+  companion: boolean;
+  fastBoot: boolean;
+  username: string;
+  passHash: string;
+}
+
+export interface Persisted {
+  settings: Settings;
+  unlocked: string[];
+  discoveries: string[];
+  highScores: Record<string, { score: number; grade: string; accuracy: number; combo: number }>;
+  firstRun: boolean;
+}
+
+export interface Toast {
+  id: string;
+  title: string;
+  body?: string;
+  kind: 'info' | 'success' | 'warn' | 'secret';
+  ts: number;
+}
+
+const KEY = 'miku-os:v1';
+
+export const DEFAULT_SETTINGS: Settings = {
+  theme: 'classic',
+  wallpaper: 'circuit',
+  sound: true,
+  volume: 0.6,
+  startupSound: true,
+  cursor: 'default',
+  motion: 'system',
+  crt: false,
+  highContrast: false,
+  fontScale: 1,
+  companion: true,
+  fastBoot: false,
+  username: 'guest',
+  passHash: '',
+};
+
+const DEFAULTS: Persisted = {
+  settings: DEFAULT_SETTINGS,
+  unlocked: [],
+  discoveries: [],
+  highScores: {},
+  firstRun: true,
+};
+
+function load(): Persisted {
+  const p = loadJSON<Persisted>(KEY, DEFAULTS);
+  return { ...DEFAULTS, ...p, settings: { ...DEFAULT_SETTINGS, ...(p.settings ?? {}) } };
+}
+
+interface SystemState extends Persisted {
+  phase: Phase;
+  rebooting: boolean;
+  toasts: Toast[];
+  history: Toast[];
+  startOpen: boolean;
+  showShortcuts: boolean;
+  overlay: null | 'concert' | 'resonance' | 'leek' | 'glitch';
+  setPhase: (p: Phase) => void;
+  setSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
+  setTheme: (t: ThemeId) => void;
+  notify: (title: string, body?: string, kind?: Toast['kind']) => void;
+  dismissToast: (id: string) => void;
+  clearHistory: () => void;
+  unlock: (id: string, silent?: boolean) => boolean;
+  isUnlocked: (id: string) => boolean;
+  discover: (id: string) => boolean;
+  recordScore: (key: string, entry: Persisted['highScores'][string]) => boolean;
+  setStartOpen: (open: boolean) => void;
+  setShowShortcuts: (open: boolean) => void;
+  setOverlay: (o: SystemState['overlay']) => void;
+  powerCycle: (mode: 'shutdown' | 'reboot') => void;
+  resetAll: () => void;
+}
+
+const persist = (s: SystemState) =>
+  saveJSON(KEY, {
+    settings: s.settings,
+    unlocked: s.unlocked,
+    discoveries: s.discoveries,
+    highScores: s.highScores,
+    firstRun: s.firstRun,
+  } satisfies Persisted);
+
+export const useSystem = create<SystemState>()((set, get) => ({
+  ...load(),
+  phase: 'poweroff',
+  rebooting: false,
+  toasts: [],
+  history: [],
+  startOpen: false,
+  showShortcuts: false,
+  overlay: null,
+
+  setPhase: (phase) => set({ phase, startOpen: false }),
+
+  setSetting: (key, value) => {
+    set((s) => ({ settings: { ...s.settings, [key]: value } }));
+    persist(get());
+  },
+
+  setTheme: (theme) => {
+    const prev = get().settings;
+    const prevDefault = THEMES.find((t) => t.id === prev.theme)?.defaultWallpaper;
+    const next = THEMES.find((t) => t.id === theme);
+    // Themes change the whole desktop: follow the theme's wallpaper unless the user picked another.
+    const follow = prev.wallpaper === prevDefault && next ? next.defaultWallpaper : prev.wallpaper;
+    set({ settings: { ...prev, theme, wallpaper: follow } });
+    persist(get());
+  },
+
+  notify: (title, body, kind = 'info') => {
+    const t: Toast = { id: uid('n'), title, body, kind, ts: Date.now() };
+    set((s) => ({ toasts: [...s.toasts, t].slice(-4), history: [t, ...s.history].slice(0, 40) }));
+    setTimeout(() => get().dismissToast(t.id), kind === 'secret' ? 7000 : 4800);
+  },
+  dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+  clearHistory: () => set({ history: [] }),
+
+  unlock: (id, silent) => {
+    if (get().unlocked.includes(id)) return false;
+    set((s) => ({ unlocked: [...s.unlocked, id] }));
+    persist(get());
+    if (!silent) {
+      const wp = WALLPAPERS.find((w) => w.id === id);
+      get().notify('Unlocked', wp ? `Wallpaper “${wp.name}” is now available in Settings.` : id, 'secret');
+    }
+    return true;
+  },
+  isUnlocked: (id) => {
+    const wp = WALLPAPERS.find((w) => w.id === id);
+    return !wp?.locked || get().unlocked.includes(id);
+  },
+
+  discover: (id) => {
+    const d = DISCOVERIES.find((x) => x.id === id);
+    if (!d || get().discoveries.includes(id)) return false;
+    set((s) => ({ discoveries: [...s.discoveries, id] }));
+    persist(get());
+    const n = get().discoveries.length;
+    get().notify(`Discovery ${n}/${DISCOVERIES.length}`, `You found “${d.title}”.`, 'secret');
+    return true;
+  },
+
+  recordScore: (key, entry) => {
+    const prev = get().highScores[key];
+    if (prev && prev.score >= entry.score) return false;
+    set((s) => ({ highScores: { ...s.highScores, [key]: entry } }));
+    persist(get());
+    return true;
+  },
+
+  setStartOpen: (startOpen) => set({ startOpen }),
+  setShowShortcuts: (showShortcuts) => set({ showShortcuts }),
+  setOverlay: (overlay) => set({ overlay }),
+
+  powerCycle: (mode) => set({ phase: 'shutdown', rebooting: mode === 'reboot', startOpen: false }),
+
+  resetAll: () => {
+    removeKey(KEY);
+    set({ ...DEFAULTS, settings: DEFAULT_SETTINGS });
+  },
+}));
+
+export const flagFirstRunDone = () => {
+  useSystem.setState({ firstRun: false });
+  persist(useSystem.getState());
+};
