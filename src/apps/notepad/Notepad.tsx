@@ -16,7 +16,7 @@ export function Notepad({ windowId, props }: AppProps) {
   const [text, setText] = useState('');
   const [status, setStatus] = useState<'saved' | 'saving' | 'error'>('saved');
   const dirty = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const area = useRef<HTMLTextAreaElement>(null);
   const loadedPath = useRef('');
 
