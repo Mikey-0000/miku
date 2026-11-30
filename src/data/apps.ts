@@ -1,0 +1,29 @@
+// Application metadata (no React here so services and tests can import it freely).
+export interface AppMeta {
+  id: string;
+  title: string;
+  jp: string;
+  icon: string;
+  w: number;
+  h: number;
+  single: boolean;
+  blurb: string;
+}
+
+export const APPS: AppMeta[] = [
+  { id: 'explorer', title: 'My Files', jp: 'ファイル', icon: 'folder', w: 760, h: 480, single: false, blurb: 'Browse and manage your virtual files' },
+  { id: 'player', title: 'MIKU Player', jp: 'ミュージック', icon: 'music', w: 820, h: 520, single: true, blurb: 'Play music with a live visualiser' },
+  { id: 'terminal', title: 'Terminal', jp: 'ターミナル', icon: 'terminal', w: 680, h: 440, single: false, blurb: 'Simulated command line' },
+  { id: 'gallery', title: 'Gallery', jp: 'ギャラリー', icon: 'image', w: 800, h: 520, single: true, blurb: 'Images and wallpapers' },
+  { id: 'settings', title: 'Settings', jp: '設定', icon: 'gear', w: 760, h: 540, single: true, blurb: 'Themes, sound, accessibility' },
+  { id: 'notepad', title: 'Notepad', jp: 'メモ帳', icon: 'note', w: 640, h: 440, single: false, blurb: 'Documents that save automatically' },
+  { id: 'assistant', title: 'MIKU Assistant', jp: 'アシスタント', icon: 'assistant', w: 460, h: 520, single: true, blurb: 'Your animated desktop companion' },
+  { id: 'archive', title: 'Vocaloid Archive', jp: 'アーカイブ', icon: 'archive', w: 860, h: 560, single: true, blurb: 'Characters, producers, albums, history' },
+  { id: 'arcade', title: 'Arcade', jp: 'アーケード', icon: 'arcade', w: 700, h: 580, single: true, blurb: 'Four-key rhythm game' },
+  { id: 'monitor', title: 'System Monitor', jp: 'モニター', icon: 'monitor', w: 700, h: 500, single: true, blurb: 'Simulated stats and app management' },
+];
+
+export const appById = (id: string) => APPS.find((a) => a.id === id);
+
+/** Apps shown as desktop shortcuts (brief: My Files, Music, Terminal, Gallery, Settings). */
+export const DESKTOP_APPS = ['explorer', 'player', 'terminal', 'gallery', 'settings'];
