@@ -1,0 +1,213 @@
+import { useEffect, useRef, useState } from 'react';
+import type { AppProps } from '../AppView';
+import { useSystem, type MotionPref } from '@/store/systemStore';
+import { CURSORS, DISCOVERIES, THEMES, WALLPAPERS } from '@/data/catalog';
+import { ARTWORKS } from '@/services/art';
+import { SCENES } from '@/services/wallpapers';
+import { listImages } from '@/services/images';
+import { playSfx } from '@/services/sfx';
+import { sha256, cls } from '@/services/util';
+import { useFs } from '@/store/fsStore';
+import { idbClearAll } from '@/services/idb';
+import { DEV_CREDIT, OS_BUILD, OS_CODENAME, OS_NAME, OS_VERSION } from '@/config/credits';
+import type { StoredImage } from '@/components/desktop/Wallpaper';
+
+type Tab = 'appearance' | 'wallpaper' | 'sound' | 'access' | 'system';
+const TABS: Array<[Tab, string, string]> = [
+  ['appearance', 'Themes', 'テーマ'],
+  ['wallpaper', 'Wallpaper', '壁紙'],
+  ['sound', 'Sound', 'サウンド'],
+  ['access', 'Accessibility', 'ユーザー補助'],
+  ['system', 'System', 'システム'],
+];
+
+/** Draws one static frame of a wallpaper scene as a thumbnail. */
+function SceneThumb({ id }: { id: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    const ctx = c?.getContext('2d');
+    if (!c || !ctx || !SCENES[id]) return;
+    SCENES[id](c.width, c.height)(ctx, 3.2);
+  }, [id]);
+  return <canvas ref={ref} width={192} height={108} aria-hidden="true" />;
+}
+
+export function Settings({ props }: AppProps) {
+  const sys = useSystem();
+  const { settings: s } = sys;
+  const [tab, setTab] = useState<Tab>((props.tab as Tab) || 'appearance');
+  const [images, setImages] = useState<StoredImage[]>([]);
+  const [pass, setPass] = useState('');
+  const [name, setName] = useState(s.username);
+
+  useEffect(() => {
+    if (props.tab) setTab(props.tab as Tab);
+  }, [props.tab]);
+  useEffect(() => {
+    void listImages().then(setImages);
+  }, [tab]);
+
+  const set = sys.setSetting;
+
+  return (
+    <div className="st">
+      <nav className="st-tabs" role="tablist" aria-label="Settings sections">
+        {TABS.map(([id, label, jp]) => (
+          <button key={id} role="tab" aria-selected={tab === id} className={cls('st-tab', tab === id && 'on')} onClick={() => setTab(id)}>
+            {label} <small className="jp">{jp}</small>
+          </button>
+        ))}
+      </nav>
+      <div className="st-body" role="tabpanel">
+        {tab === 'appearance' && (
+          <section>
+            <h3>Theme <span className="jp dim">テーマ</span></h3>
+            <p className="dim">Themes restyle the entire desktop — windows, taskbar, wallpaper and companion.</p>
+            <div className="st-grid">
+              {THEMES.map((t) => (
+                <button key={t.id} className={cls('st-card', s.theme === t.id && 'on')} onClick={() => { sys.setTheme(t.id); playSfx('click'); }} aria-pressed={s.theme === t.id} data-theme-id={t.id}>
+                  <div className="swatches">{t.swatch.map((c) => <i key={c} style={{ background: c }} />)}</div>
+                  <b>{t.name}</b>
+                  <span className="jp dim">{t.jp}</span>
+                  <small className="dim">{t.blurb}</small>
+                </button>
+              ))}
+            </div>
+            <h3>Cursor</h3>
+            <div className="st-row">
+              {CURSORS.map((c) => (
+                <button key={c.id} className={cls('btn', s.cursor === c.id && 'on')} aria-pressed={s.cursor === c.id} onClick={() => set('cursor', c.id)}>{c.name}</button>
+              ))}
+            </div>
+            <h3>Effects</h3>
+            <label className="st-check"><input type="checkbox" checked={s.crt} onChange={(e) => set('crt', e.target.checked)} /> CRT scanlines &amp; vignette</label>
+            <label className="st-check"><input type="checkbox" checked={s.companion} onChange={(e) => set('companion', e.target.checked)} /> Show desktop companion</label>
+          </section>
+        )}
+
+        {tab === 'wallpaper' && (
+          <section>
+            <h3>Procedural wallpapers <span className="jp dim">壁紙</span></h3>
+            <p className="dim">All wallpapers are generated live — no image files are bundled. Locked ones are Easter eggs.</p>
+            <div className="st-grid wp">
+              {WALLPAPERS.map((w) => {
+                const open = sys.isUnlocked(w.id);
+                return (
+                  <button
+                    key={w.id}
+                    className={cls('st-card wpc', s.wallpaper === w.id && 'on', !open && 'locked')}
+                    disabled={!open}
+                    onClick={() => { set('wallpaper', w.id); playSfx('click'); }}
+                    aria-pressed={s.wallpaper === w.id}
+                    data-wallpaper={w.id}
+                    title={open ? w.name : w.hint}
+                  >
+                    {open ? <SceneThumb id={w.id} /> : <div className="lockbox">🔒</div>}
+                    <b>{open ? w.name : '???'}</b>
+                    <small className="dim jp">{open ? w.jp : w.hint}</small>
+                  </button>
+                );
+              })}
+            </div>
+            <h3>Artwork &amp; your images</h3>
+            <div className="st-grid wp">
+              {ARTWORKS.map((a) => (
+                <button key={a.id} className={cls('st-card wpc', s.wallpaper === `art:${a.id}` && 'on')} onClick={() => set('wallpaper', `art:${a.id}`)} aria-pressed={s.wallpaper === `art:${a.id}`}>
+                  <img src={a.url} alt="" />
+                  <b>{a.title}</b>
+                </button>
+              ))}
+              {images.map((im) => (
+                <button key={im.id} className={cls('st-card wpc', s.wallpaper === `img:${im.id}` && 'on')} onClick={() => set('wallpaper', `img:${im.id}`)} aria-pressed={s.wallpaper === `img:${im.id}`}>
+                  <ImgThumb blob={im.blob} />
+                  <b>{im.name}</b>
+                </button>
+              ))}
+            </div>
+            <p className="dim">Import images in Gallery to use them here.</p>
+          </section>
+        )}
+
+        {tab === 'sound' && (
+          <section>
+            <h3>Sound <span className="jp dim">サウンド</span></h3>
+            <label className="st-check"><input type="checkbox" checked={s.sound} onChange={(e) => set('sound', e.target.checked)} /> System sounds</label>
+            <label className="st-check"><input type="checkbox" checked={s.startupSound} onChange={(e) => set('startupSound', e.target.checked)} /> Startup sound</label>
+            <label className="st-slider">Master volume
+              <input type="range" min={0} max={1} step={0.01} value={s.volume} onChange={(e) => set('volume', Number(e.target.value))} aria-label="Master volume" />
+              <span>{Math.round(s.volume * 100)}%</span>
+            </label>
+            <div className="st-row">
+              <button className="btn" onClick={() => playSfx('startup', true)}>▶ Test startup</button>
+              <button className="btn" onClick={() => playSfx('notify', true)}>▶ Test notification</button>
+              <button className="btn" onClick={() => playSfx('unlock', true)}>▶ Test unlock</button>
+            </div>
+            <p className="dim">All sounds are synthesised in your browser. Music volume is shared with this master control.</p>
+          </section>
+        )}
+
+        {tab === 'access' && (
+          <section>
+            <h3>Accessibility <span className="jp dim">ユーザー補助</span></h3>
+            <label className="st-slider">Motion
+              <select className="select" value={s.motion} onChange={(e) => set('motion', e.target.value as MotionPref)} aria-label="Motion preference">
+                <option value="system">Follow system setting</option>
+                <option value="reduced">Reduce motion</option>
+                <option value="full">Full motion</option>
+              </select>
+            </label>
+            <label className="st-check"><input type="checkbox" checked={s.highContrast} onChange={(e) => set('highContrast', e.target.checked)} /> High-contrast mode (opaque black windows, thicker borders)</label>
+            <label className="st-slider">Text size
+              <input type="range" min={0.9} max={1.4} step={0.05} value={s.fontScale} onChange={(e) => set('fontScale', Number(e.target.value))} aria-label="Text size" />
+              <span>{Math.round(s.fontScale * 100)}%</span>
+            </label>
+            <label className="st-check"><input type="checkbox" checked={s.fastBoot} onChange={(e) => set('fastBoot', e.target.checked)} /> Fast boot (shorter startup animation)</label>
+            <p className="dim">Everything is keyboard accessible. Press Alt + / for shortcuts. Windows become full-screen on small or touch displays.</p>
+          </section>
+        )}
+
+        {tab === 'system' && (
+          <section>
+            <h3>User &amp; security</h3>
+            <div className="st-row">
+              <input className="input" value={name} onChange={(e) => setName(e.target.value)} aria-label="Display name" maxLength={20} />
+              <button className="btn" onClick={() => { set('username', name.trim() || 'guest'); sys.notify('Saved', 'Display name updated.', 'success'); }}>Save name</button>
+            </div>
+            <div className="st-row">
+              <input className="input" type="password" placeholder={s.passHash ? 'New passphrase' : 'Set a passphrase (optional)'} value={pass} onChange={(e) => setPass(e.target.value)} aria-label="Passphrase" />
+              <button className="btn" disabled={!pass} onClick={async () => { set('passHash', await sha256(pass)); setPass(''); sys.notify('Passphrase set', 'You will be asked for it on the lock screen. It is stored only as a hash on this device.', 'success'); }}>Set</button>
+              {s.passHash && <button className="btn danger" onClick={() => { set('passHash', ''); sys.notify('Passphrase removed'); }}>Remove</button>}
+            </div>
+            <h3>Progress</h3>
+            <p className="dim">Wallpapers unlocked: {sys.unlocked.length}/{WALLPAPERS.filter((w) => w.locked).length} · Hidden files found: {sys.discoveries.length}/{DISCOVERIES.length}</p>
+            <h3>Data</h3>
+            <div className="st-row">
+              <button className="btn danger" onClick={async () => {
+                if (!window.confirm('Reset MIKU OS? This erases settings, files, imported music and images on this device.')) return;
+                await idbClearAll();
+                sys.resetAll();
+                useFs.getState().reset();
+                location.reload();
+              }}>Factory reset</button>
+            </div>
+            <h3>About</h3>
+            <p>{OS_NAME} {OS_VERSION} “{OS_CODENAME}” · build {OS_BUILD}</p>
+            <p>Developer credit: <b>{DEV_CREDIT}</b></p>
+            <p className="dim">An unofficial fan project. No third-party artwork, music or models are bundled. See ASSETS.md.</p>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ImgThumb({ blob }: { blob: Blob }) {
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    const u = URL.createObjectURL(blob);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [blob]);
+  return url ? <img src={url} alt="" /> : null;
+}

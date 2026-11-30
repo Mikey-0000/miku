@@ -1,0 +1,83 @@
+import { useEffect, useRef, useState } from 'react';
+import type { AppProps } from '../AppView';
+import { Sprite } from '@/components/Sprite';
+import { useLook } from '@/components/desktop/Companion';
+import { useCompanion } from '@/store/companionStore';
+import { useSystem } from '@/store/systemStore';
+import { FALLBACK, GREETINGS, pick, reply, timeBucket, type Expression } from '@/data/dialogue';
+import { DEV_CREDIT } from '@/config/credits';
+import { cls } from '@/services/util';
+
+interface Msg {
+  from: 'me' | 'ai';
+  text: string;
+}
+
+const MOODS: Array<[Expression, string]> = [
+  ['neutral', 'Neutral'],
+  ['happy', 'Happy'],
+  ['surprised', 'Surprised'],
+  ['sleepy', 'Sleepy'],
+  ['wink', 'Wink'],
+  ['glitch', 'Glitch'],
+];
+
+export function Assistant(_: AppProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const log = useRef<HTMLDivElement>(null);
+  const look = useLook(box);
+  const companion = useSystem((s) => s.settings.companion);
+  const setSetting = useSystem((s) => s.setSetting);
+  const [mood, setMood] = useState<Expression>('happy');
+  const [talking, setTalking] = useState(false);
+  const [text, setText] = useState('');
+  const [msgs, setMsgs] = useState<Msg[]>(() => [{ from: 'ai', text: pick(GREETINGS[timeBucket(new Date().getHours())]).text }, { from: 'ai', text: 'Try asking about music, themes, secrets, shortcuts or the Arcade.' }]);
+
+  useEffect(() => {
+    log.current?.scrollTo({ top: log.current.scrollHeight });
+  }, [msgs]);
+
+  const send = (e: { preventDefault(): void }) => {
+    e.preventDefault();
+    const t = text.trim();
+    if (!t) return;
+    setText('');
+    setMsgs((m) => [...m, { from: 'me', text: t }]);
+    const r = reply(t) ?? pick(FALLBACK);
+    setTalking(true);
+    setTimeout(() => {
+      setMsgs((m) => [...m, { from: 'ai', text: r.text }]);
+      setMood(r.mood);
+      useCompanion.getState().say(r, 3500);
+      setTimeout(() => setTalking(false), 900);
+    }, 450);
+  };
+
+  return (
+    <div className="as">
+      <div className="as-stage" ref={box}>
+        <Sprite mood={mood} look={look} talking={talking} />
+        <div className="as-moods" role="group" aria-label="Expression">
+          {MOODS.map(([m, label]) => (
+            <button key={m} className={cls('btn small', mood === m && 'on')} aria-pressed={mood === m} onClick={() => { setMood(m); useCompanion.getState().force(null); }}>{label}</button>
+          ))}
+        </div>
+      </div>
+      <div className="as-chat">
+        <div className="as-log" ref={log} role="log" aria-live="polite">
+          {msgs.map((m, i) => (
+            <div key={i} className={cls('as-msg', m.from)}>{m.text}</div>
+          ))}
+        </div>
+        <form className="as-form" onSubmit={send}>
+          <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Say something…" aria-label="Message to assistant" />
+          <button className="btn primary" type="submit">Send</button>
+        </form>
+        <label className="st-check">
+          <input type="checkbox" checked={companion} onChange={(e) => setSetting('companion', e.target.checked)} /> Show companion on the desktop
+        </label>
+        <div className="dim as-note">Original placeholder avatar (no Live2D model bundled). Scripted replies — no network, no AI backend. Built by {DEV_CREDIT}.</div>
+      </div>
+    </div>
+  );
+}
