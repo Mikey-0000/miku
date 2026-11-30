@@ -57,7 +57,42 @@ await page.waitForTimeout(600);
 check('imported .lrc replaces demo lyrics', (await page.locator('.kl').count()) === 3 && /first line/.test(await page.textContent('.kara')));
 await page.screenshot({ path: new URL('./shots/06-karaoke.png', import.meta.url).pathname });
 
-// Settings toggles
+// Gallery: tags, favourites, zoom/pan, slideshow with music
+await page.dblclick('[data-icon=gallery]');
+await page.waitForSelector('.win[data-app=gallery] .gl-thumb');
+check('gallery lists the collection with tag filters', (await page.locator('.win[data-app=gallery] .gl-thumb').count()) >= 10 && (await page.locator('.gl-tags .tag-chip').count()) > 5);
+await page.click('.gl-tags [data-tag=snow]');
+check('tag filter narrows results', (await page.locator('.win[data-app=gallery] .gl-thumb').count()) === 1);
+await page.click('.win[data-app=gallery] .gl-thumb');
+await page.waitForSelector('[data-testid=gl-view]');
+await page.click('[data-testid=fav-toggle]');
+check('favourite toggles', (await page.getAttribute('[data-testid=fav-toggle]', 'aria-pressed')) === 'true');
+const box = await page.locator('.gl-frame').boundingBox();
+await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+await page.mouse.wheel(0, -300);
+await page.waitForTimeout(250);
+const zt = await page.textContent('[data-testid=gl-zoom]');
+check('mouse wheel zooms', parseInt(zt) > 100, zt);
+const tr0 = await page.getAttribute('[data-testid=gl-img]', 'style');
+await page.mouse.down();
+await page.mouse.move(box.x + box.width / 2 - 60, box.y + box.height / 2 - 30, { steps: 5 });
+await page.mouse.up();
+await page.waitForTimeout(250);
+check('drag pans while zoomed', (await page.getAttribute('[data-testid=gl-img]', 'style')) !== tr0);
+await page.keyboard.press('0');
+check('0 resets zoom', (await page.textContent('[data-testid=gl-zoom]')) === '100%');
+await page.fill('[data-testid=tag-input]', 'aurora');
+await page.keyboard.press('Enter');
+check('custom tag added', (await page.locator('.gl-taglist .tag-chip', { hasText: '#aurora' }).count()) === 1);
+// slideshow: pick shortest interval, music should start
+await page.selectOption('.gl-hud select', '3');
+await page.click('[data-testid=slideshow-toggle]');
+await page.waitForTimeout(500);
+check('slideshow shows the now-playing track', (await page.locator('.gl-now').count()) === 1);
+await page.click('.win[data-app=gallery] [aria-label^="Close"]').catch(() => undefined);
+await page.reload();
+check('favourites persisted to localStorage', await page.evaluate(() => JSON.parse(localStorage.getItem('miku-os:gallery:v1')).favs.includes('miku-08')));
+
 check('no console errors', t.problems.length === 0, t.problems.slice(0, 2).join(' | '));
 await t.close();
 process.exit(done());
