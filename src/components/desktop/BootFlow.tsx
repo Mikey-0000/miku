@@ -5,6 +5,7 @@ import { flagFirstRunDone, useSystem } from '@/store/systemStore';
 import { useWindows } from '@/store/windowStore';
 import { playSfx } from '@/services/sfx';
 import { getCtx } from '@/services/audioContext';
+import { MIKU_PHOTOS } from '@/services/art';
 import { fmtClock, fmtDate, useClock } from '@/hooks/useClock';
 import { sha256 } from '@/services/util';
 import { Wallpaper } from './Wallpaper';
@@ -130,6 +131,23 @@ export function Boot() {
   );
 }
 
+function LockArt() {
+  const [i, setI] = useState(0);
+  const [ok, setOk] = useState(true);
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => (n + 1) % MIKU_PHOTOS.length), 6000);
+    return () => clearInterval(t);
+  }, []);
+  if (!ok) return null;
+  const p = MIKU_PHOTOS[i];
+  return (
+    <figure className="lock-art" aria-hidden="true">
+      <img key={p.id} src={p.url} alt="" draggable={false} onError={() => setOk(false)} />
+      <figcaption>{p.jp} · {p.title}</figcaption>
+    </figure>
+  );
+}
+
 export function LockScreen() {
   const username = useSystem((s) => s.settings.username);
   const passHash = useSystem((s) => s.settings.passHash);
@@ -169,6 +187,7 @@ export function LockScreen() {
   return (
     <div className="screen lock" data-screen="lock">
       <Wallpaper id="circuit" className="lockbg" />
+      <LockArt />
       <div className="time" aria-live="off">{fmtClock(now)}</div>
       <div className="date">{fmtDate(now).toUpperCase()}</div>
       <div className="avatar" aria-hidden="true">{username.slice(0, 1).toUpperCase()}</div>

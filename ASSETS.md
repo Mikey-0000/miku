@@ -1,6 +1,22 @@
 # Asset manifest
 
-**MIKU OS bundles no third-party assets.** Nothing is downloaded at runtime; the app makes no network requests.
+Nothing is downloaded at runtime; the app makes no external network requests.
+
+## Miku collection (`public/miku/`)
+Six illustrations supplied by the repository owner (@Mikey0000), served **unmodified at their original resolution** (no resizing or recompression):
+
+| File | Size |
+|---|---|
+| `miku-01.png` | 1051 × 779 |
+| `miku-02.png` | 736 × 552 (credit visible in image: TEL O) |
+| `miku-03.png` | 736 × 552 |
+| `miku-04.png` | 600 × 390 |
+| `miku-05.png` | 736 × 1059 |
+| `miku-06.png` | 736 × 736 |
+
+They appear on the lock screen, in the Gallery and in Settings → Wallpaper. These are fan illustrations whose copyright belongs to their respective artists, and Hatsune Miku belongs to Crypton Future Media. Confirm you have permission to publish them (or replace them with art you own) before making the repository or site public. Missing files fall back gracefully.
+
+**Everything else in MIKU OS is original and bundled as code:**
 
 | Category | How it is produced | Source file |
 |---|---|---|

@@ -86,7 +86,18 @@ function scene(kind: 'circuit' | 'sakura' | 'snow' | 'glitch' | 'stage' | 'leek'
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${body}</svg>`;
 }
 
+/** Miku collection: user-supplied illustrations in public/miku/, served unmodified at original resolution. */
+export const MIKU_PHOTOS: Artwork[] = [
+  { id: 'miku-01', title: 'Headphones', jp: 'ヘッドホン', url: './miku/miku-01.png' },
+  { id: 'miku-02', title: 'Chaining Intention', jp: 'ハチュネ', url: './miku/miku-02.png' },
+  { id: 'miku-03', title: 'Vocaloid 2', jp: 'ボーカロイド', url: './miku/miku-03.png' },
+  { id: 'miku-04', title: 'Music Note', jp: '音符', url: './miku/miku-04.png' },
+  { id: 'miku-05', title: 'Teal Portrait', jp: 'ポートレート', url: './miku/miku-05.png' },
+  { id: 'miku-06', title: 'Heart', jp: 'ハート', url: './miku/miku-06.png' },
+];
+
 export const ARTWORKS: Artwork[] = [
+  ...MIKU_PHOTOS,
   { id: 'art-circuit', title: 'Teal Traces', jp: '回路図', url: svgUrl(scene('circuit', 1)) },
   { id: 'art-sakura', title: 'Petal Static', jp: '桜', url: svgUrl(scene('sakura', 2)) },
   { id: 'art-snow', title: 'Quiet Signal', jp: '雪', url: svgUrl(scene('snow', 3)) },
