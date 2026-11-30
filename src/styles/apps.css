@@ -224,3 +224,4 @@ input[type='range'] { accent-color: var(--accent); }
 .mo-table th { text-align: left; color: var(--dim); font-weight: 400; border-bottom: 1px solid var(--line); padding: 4px 8px; }
 .mo-table td { padding: 4px 8px; border-bottom: 1px solid var(--line-soft); }
 .mo-table .act { display: flex; gap: 4px; flex-wrap: wrap; }
+.gl-view img { flex: 0 1 auto; width: auto; max-width: 100%; margin: auto; }

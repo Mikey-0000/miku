@@ -82,7 +82,15 @@ export function Wallpaper({ id, className = 'wallpaper' }: { id: string; classNa
   }, [sceneId, isImage, motion]);
 
   if (isImage) {
-    return image ? <img className={className} src={image} alt="" draggable={false} /> : <div className={className} style={{ background: 'var(--bg)' }} />;
+    if (!image) return <div className={className} style={{ background: 'var(--bg)' }} />;
+    // Low-resolution illustrations are shown at (at most) their native size over a blurred copy,
+    // instead of being stretched to fill the screen.
+    return (
+      <div className={`${className} photo-wall`} aria-hidden="true">
+        <img className="pw-blur" src={image} alt="" draggable={false} />
+        <img className="pw-main" src={image} alt="" draggable={false} />
+      </div>
+    );
   }
   return <canvas ref={ref} className={className} aria-hidden="true" />;
 }

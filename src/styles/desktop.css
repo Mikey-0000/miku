@@ -214,8 +214,13 @@
 
 /* Lock screen: rotating Miku illustration card */
 .lock > figure.lock-art { position: absolute !important; right: 6vw; top: 50%; transform: translateY(-50%); margin: 0; width: min(34vw, 420px); max-height: 74vh; border: 1px solid var(--accent); box-shadow: var(--glow); background: #000; z-index: 1; overflow: hidden; }
-.lock-art img { display: block; width: 100%; max-height: 68vh; object-fit: cover; animation: lockArtIn 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+.lock-art img { display: block; width: 100%; max-width: 100%; max-height: 68vh; object-fit: cover; animation: lockArtIn 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
 .lock-art figcaption { padding: 6px 10px; font-size: 0.8em; letter-spacing: 0.12em; color: var(--accent); background: var(--glass-strong); border-top: 1px solid var(--line); }
 @keyframes lockArtIn { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
 @media (max-width: 720px) { .lock-art { display: none; } }
 [data-motion='reduced'] .lock-art img { animation: none; }
+
+/* Photo wallpapers: native-size, crisp foreground over a soft blurred backdrop */
+.photo-wall { position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center; background: var(--bg); }
+.photo-wall .pw-blur { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; filter: blur(28px) brightness(0.55) saturate(1.2); }
+.photo-wall .pw-main { position: relative; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; box-shadow: 0 0 60px rgba(0, 0, 0, 0.55); }
