@@ -1,0 +1,139 @@
+/* Keyframes, CRT overlay, theme flourishes, cursors and reduced-motion handling */
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.15; }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.55; transform: scale(0.98); }
+  50% { opacity: 1; transform: scale(1.02); }
+}
+@keyframes logo-in {
+  0% { opacity: 0; transform: translateX(-12px) skewX(12deg); filter: blur(6px); }
+  60% { opacity: 1; transform: translateX(4px) skewX(-6deg); filter: blur(0); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes win-in {
+  from { opacity: 0; transform: scale(0.94) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg); }
+}
+@keyframes eye-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.08); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes leek-fly {
+  0% { left: -10%; top: 70%; transform: rotate(0); }
+  50% { top: 18%; }
+  100% { left: 110%; top: 60%; transform: rotate(720deg); }
+}
+@keyframes glitch-shift {
+  0%, 100% { transform: translate(0); clip-path: inset(0 0 0 0); }
+  20% { transform: translate(-3px, 1px); clip-path: inset(10% 0 55% 0); }
+  40% { transform: translate(4px, -1px); clip-path: inset(60% 0 8% 0); }
+  60% { transform: translate(-2px, 2px); clip-path: inset(30% 0 30% 0); }
+  80% { transform: translate(2px, 0); clip-path: inset(0 0 70% 0); }
+}
+@keyframes scan {
+  from { background-position: 0 0; }
+  to { background-position: 0 4px; }
+}
+@keyframes flicker {
+  0%, 100% { opacity: 0.97; }
+  50% { opacity: 1; }
+  93% { opacity: 0.9; }
+}
+
+/* CRT effect (optional) */
+.crt {
+  position: fixed;
+  inset: 0;
+  z-index: 9900;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+  mix-blend-mode: multiply;
+  animation: scan 0.4s linear infinite, flicker 5s infinite;
+}
+.crt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255, 0, 60, 0.04), rgba(0, 255, 200, 0.04) 50%, rgba(0, 80, 255, 0.04));
+}
+
+/* Corrupted theme glitches the chrome */
+:root[data-theme='corrupted'] .win.active .titlebar .tt,
+:root[data-theme='corrupted'] .brand .jp-title {
+  animation: glitch-shift 3.4s steps(1, end) infinite;
+}
+:root[data-theme='corrupted'] .brand .zero-one {
+  text-shadow: 3px 0 rgba(57, 197, 187, 0.5), -3px 0 rgba(255, 51, 85, 0.6);
+}
+
+/* Custom cursors (original inline SVG) */
+:root[data-cursor='teal'],
+:root[data-cursor='teal'] * {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M3 2l16 9-7 2-3 7z' fill='%2339C5BB' stroke='%23021014' stroke-width='1.5' stroke-linejoin='round'/></svg>") 3 2, auto;
+}
+:root[data-cursor='teal'] button,
+:root[data-cursor='teal'] a,
+:root[data-cursor='teal'] [role='button'] {
+  cursor: pointer;
+}
+:root[data-cursor='cross'],
+:root[data-cursor='cross'] * {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><circle cx='14' cy='14' r='7' fill='none' stroke='%23F58DB2' stroke-width='1.5'/><path d='M14 1v8M14 19v8M1 14h8M19 14h8' stroke='%2339C5BB' stroke-width='1.5'/></svg>") 14 14, crosshair;
+}
+:root[data-cursor='cross'] button,
+:root[data-cursor='cross'] [role='button'] {
+  cursor: pointer;
+}
+
+/* Reduced motion: honour the OS setting, or the in-app override via data-motion. */
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+:root[data-motion='reduced'] .crt {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) *,
+  :root:not([data-motion='full']) *::before,
+  :root:not([data-motion='full']) *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,0 +1,147 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: calc(14px * var(--font-scale));
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent2);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(var(--accent-rgb), 0.45);
+  color: #fff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.25);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--accent-rgb), 0.4);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--accent-rgb), 0.7);
+  background-clip: padding-box;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Shared controls */
+.btn {
+  background: rgba(var(--accent-rgb), 0.1);
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 4px 12px;
+  min-height: 28px;
+  border-radius: var(--radius);
+  letter-spacing: 0.04em;
+  transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.btn:hover:not(:disabled) {
+  background: rgba(var(--accent-rgb), 0.24);
+  box-shadow: var(--glow);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.btn.primary {
+  background: rgba(var(--accent-rgb), 0.28);
+  border-color: var(--accent);
+}
+.btn.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.btn.small {
+  padding: 2px 8px;
+  min-height: 22px;
+  font-size: 0.85em;
+}
+.btn.on {
+  background: var(--accent);
+  color: #021014;
+}
+
+.input,
+.select {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--line-soft);
+  padding: 4px 8px;
+  min-height: 28px;
+  border-radius: var(--radius);
+  color: var(--text);
+}
+.input:focus,
+.select:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: var(--glow);
+}
+.select option {
+  background: var(--bg);
+}
+
+.tag {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--line-soft);
+  font-size: 0.75em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.tag.accent {
+  color: var(--accent);
+  border-color: var(--line);
+}
+.dim {
+  color: var(--dim);
+}
+.jp {
+  font-feature-settings: 'palt';
+}
