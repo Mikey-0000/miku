@@ -94,6 +94,10 @@ export const MIKU_PHOTOS: Artwork[] = [
   { id: 'miku-04', title: 'Music Note', jp: '音符', url: './miku/miku-04.png' },
   { id: 'miku-05', title: 'Teal Portrait', jp: 'ポートレート', url: './miku/miku-05.png' },
   { id: 'miku-06', title: 'Heart', jp: 'ハート', url: './miku/miku-06.png' },
+  { id: 'miku-07', title: 'Daydream', jp: '夢うつつ', url: './miku/miku-07.png' },
+  { id: 'miku-08', title: 'Snow Night', jp: '雪夜', url: './miku/miku-08.png' },
+  { id: 'miku-09', title: 'Window Seat', jp: '窓辺', url: './miku/miku-09.png' },
+  { id: 'miku-10', title: 'Wink', jp: 'ウィンク', url: './miku/miku-10.png' },
 ];
 
 export const ARTWORKS: Artwork[] = [

@@ -3,7 +3,7 @@
 Nothing is downloaded at runtime; the app makes no external network requests.
 
 ## Miku collection (`public/miku/`)
-Six illustrations supplied by the repository owner (@Mikey0000), served **unmodified at their original resolution** (no resizing or recompression):
+Ten illustrations supplied by the repository owner (@Mikey0000), served **unmodified at their original resolution** (no resizing or recompression):
 
 | File | Size |
 |---|---|
@@ -13,6 +13,10 @@ Six illustrations supplied by the repository owner (@Mikey0000), served **unmodi
 | `miku-04.png` | 600 × 390 |
 | `miku-05.png` | 736 × 1059 |
 | `miku-06.png` | 736 × 736 |
+| `miku-07.png` | 736 × 736 |
+| `miku-08.png` | 800 × 789 |
+| `miku-09.png` | 736 × 736 |
+| `miku-10.png` | 736 × 736 |
 
 They appear on the lock screen, in the Gallery and in Settings → Wallpaper. These are fan illustrations whose copyright belongs to their respective artists, and Hatsune Miku belongs to Crypton Future Media. Confirm you have permission to publish them (or replace them with art you own) before making the repository or site public. Missing files fall back gracefully.
 
