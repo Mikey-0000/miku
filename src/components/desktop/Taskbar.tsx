@@ -1,3 +1,4 @@
+import { MiniPlayer } from './MiniPlayer';
 import { useEffect, useState } from 'react';
 import { useWindows } from '@/store/windowStore';
 import { useSystem } from '@/store/systemStore';
@@ -76,6 +77,7 @@ export function Taskbar({ notifOpen, setNotifOpen }: { notifOpen: boolean; setNo
         })}
       </div>
       <div className="tray">
+        <MiniPlayer />
         <span className={cls('online', !online && 'off')} title="Reflects your browser's network state. MIKU OS itself needs no network.">
           <i /> <span>{online ? 'ONLINE' : 'OFFLINE'}</span>
         </span>

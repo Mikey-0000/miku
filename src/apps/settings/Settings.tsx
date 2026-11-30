@@ -110,6 +110,21 @@ export function Settings({ props }: AppProps) {
                 );
               })}
             </div>
+            <h3>Miku slideshow &amp; interaction</h3>
+            <div className="st-grid wp">
+              <button className={cls('st-card wpc', s.wallpaper === 'slideshow' && 'on')} onClick={() => { set('wallpaper', 'slideshow'); playSfx('click'); }} aria-pressed={s.wallpaper === 'slideshow'} data-wallpaper="slideshow">
+                <img src={ARTWORKS[0].url} alt="" />
+                <b>Miku Slideshow</b>
+                <small className="dim jp">スライドショー</small>
+              </button>
+            </div>
+            <label className="st-slider">Slideshow interval
+              <input type="range" min={4} max={60} step={1} value={s.slideshowSecs} onChange={(e) => set('slideshowSecs', Number(e.target.value))} aria-label="Slideshow interval in seconds" />
+              <span>{s.slideshowSecs}s</span>
+            </label>
+            <label className="st-check"><input type="checkbox" checked={s.parallax} onChange={(e) => set('parallax', e.target.checked)} /> Parallax (wallpaper and 01 follow the mouse)</label>
+            <label className="st-check"><input type="checkbox" checked={s.sparkles} onChange={(e) => set('sparkles', e.target.checked)} /> Click wallpaper for notes &amp; sparkles</label>
+            <label className="st-check"><input type="checkbox" checked={s.reactive} onChange={(e) => set('reactive', e.target.checked)} /> Audio-reactive desktop (pulses with the Player)</label>
             <h3>Artwork &amp; your images</h3>
             <div className="st-grid wp">
               {ARTWORKS.map((a) => (

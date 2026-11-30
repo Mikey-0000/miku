@@ -137,3 +137,27 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Click-to-react particles */
+.fx-particle { position: fixed; z-index: 9600; pointer-events: none; font-weight: 700; text-shadow: 0 0 10px currentColor; will-change: transform, opacity; }
+
+/* Slideshow crossfade */
+.photo-wall.slideshow .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease; }
+.photo-wall.slideshow .slide.on { opacity: 1; }
+[data-motion='reduced'] .photo-wall.slideshow .slide { transition: none; }
+
+/* Parallax: --px/--py are -1..1 pointer offsets written on .desktop */
+.desktop[data-parallax='on'] .photo-wall .pw-main { transform: translate(calc(var(--px, 0) * -12px), calc(var(--py, 0) * -8px)) scale(1.02); transition: transform 0.25s ease-out; }
+.desktop[data-parallax='on'] .photo-wall .pw-blur { transform: translate(calc(var(--px, 0) * 22px), calc(var(--py, 0) * 14px)); transition: transform 0.35s ease-out; }
+.desktop[data-parallax='on'] .wallpaper:not(.photo-wall) { transform: translate(calc(var(--px, 0) * -8px), calc(var(--py, 0) * -5px)) scale(1.02); transition: transform 0.3s ease-out; }
+.desktop[data-parallax='on'] .brand { transform: translate(calc(var(--px, 0) * 26px), calc(-50% + var(--py, 0) * 16px)); transition: transform 0.2s ease-out; }
+
+/* Audio-reactive: --beat (bass) and --mid (voice band) are 0..1 values from the Player */
+:root { --beat: 0; --mid: 0; }
+.desktop .wallpaper { filter: brightness(calc(1 + var(--beat) * 0.28)) saturate(calc(1 + var(--mid) * 0.35)); }
+.desktop .brand .zero-one { text-shadow: 0 0 calc(40px + var(--beat) * 70px) rgba(var(--accent-rgb), calc(0.25 + var(--beat) * 0.6)); transform: scale(calc(1 + var(--beat) * 0.025)); transform-origin: right center; }
+.win.active { box-shadow: 0 0 calc(18px + var(--beat) * 34px) rgba(var(--accent-rgb), calc(0.28 + var(--beat) * 0.55)), 0 14px 44px #0009; }
+.taskbar { box-shadow: 0 -4px calc(24px + var(--beat) * 30px) rgba(var(--accent-rgb), calc(0.1 + var(--beat) * 0.45)); border-top-color: rgba(var(--accent-rgb), calc(0.55 + var(--beat) * 0.45)); }
+.lock > figure.lock-art { transform: translateY(-50%) scale(calc(1 + var(--beat) * 0.045)); box-shadow: 0 0 calc(18px + var(--beat) * 50px) rgba(var(--accent-rgb), calc(0.3 + var(--beat) * 0.6)); }
+.start-btn .n01 { text-shadow: 0 0 calc(10px + var(--beat) * 20px) rgba(var(--accent-rgb), 0.9); }
+[data-motion='reduced'] .desktop .wallpaper, [data-motion='reduced'] .win.active, [data-motion='reduced'] .taskbar { filter: none; }

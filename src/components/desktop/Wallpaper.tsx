@@ -4,6 +4,7 @@ import { ARTWORKS } from '@/services/art';
 import { idbGet } from '@/services/idb';
 import { prefersReducedMotion } from '@/services/motion';
 import { useSystem } from '@/store/systemStore';
+import { SlideshowWall } from './SlideshowWall';
 
 export interface StoredImage {
   id: string;
@@ -37,6 +38,11 @@ export function useWallpaperImage(id: string): string | null {
 }
 
 export function Wallpaper({ id, className = 'wallpaper' }: { id: string; className?: string }) {
+  if (id === 'slideshow') return <SlideshowWall className={className} />;
+  return <WallpaperInner id={id} className={className} />;
+}
+
+function WallpaperInner({ id, className }: { id: string; className: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const image = useWallpaperImage(id);
   const isImage = id.startsWith('img:') || id.startsWith('art:');

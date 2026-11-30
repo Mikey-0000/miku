@@ -1,4 +1,6 @@
-import { useMemo, useState, type MouseEvent as RMouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent as RMouseEvent } from 'react';
+import { spawnBurst } from '@/services/fx';
+import { prefersReducedMotion } from '@/services/motion';
 import { Wallpaper } from './Wallpaper';
 import { WindowLayer } from '@/components/windows/Window';
 import { Icon } from '@/components/Icon';
@@ -18,6 +20,28 @@ export function Desktop() {
   const root = useFs((s) => s.root);
   const [sel, setSel] = useState<string>('');
   const [bump, setBump] = useState(0);
+  const parallax = useSystem((s) => s.settings.parallax);
+  const ref = useRef<HTMLElement>(null);
+
+  // Parallax: pointer position → CSS variables (-1..1), throttled with rAF.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !parallax || prefersReducedMotion()) return;
+    let raf = 0;
+    const move = (e: PointerEvent) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        el.style.setProperty('--px', ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
+        el.style.setProperty('--py', ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3));
+      });
+    };
+    window.addEventListener('pointermove', move);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      cancelAnimationFrame(raf);
+    };
+  }, [parallax]);
 
   const fileEntries = useMemo(() => {
     try {
@@ -54,7 +78,19 @@ export function Desktop() {
   };
 
   return (
-    <main className="desktop" data-testid="desktop" onContextMenu={desktopMenu} onPointerDown={() => { setSel(''); useSystem.getState().setStartOpen(false); }}>
+    <main
+      ref={ref}
+      className="desktop"
+      data-testid="desktop"
+      data-parallax={parallax && !prefersReducedMotion() ? 'on' : 'off'}
+      onContextMenu={desktopMenu}
+      onPointerDown={(e) => {
+        setSel('');
+        useSystem.getState().setStartOpen(false);
+        // Click-to-react: clicking the bare wallpaper spawns notes / leeks / sparkles.
+        if (useSystem.getState().settings.sparkles && (e.target as HTMLElement).closest('.wallpaper')) spawnBurst(e.clientX, e.clientY);
+      }}
+    >
       <Wallpaper key={bump} id={wallpaper} />
       <div className="brand" aria-hidden="true">
         <div className="zero-one">01</div>

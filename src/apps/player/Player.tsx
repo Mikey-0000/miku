@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type DragEvent as RDragEvent, type MouseEvent as RMouseEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent as RDragEvent, type MouseEvent as RMouseEvent } from 'react';
 import type { AppProps } from '../AppView';
 import { usePlayer } from '@/store/playerStore';
 import { useSystem } from '@/store/systemStore';
@@ -6,12 +6,16 @@ import { Icon } from '@/components/Icon';
 import { openMenu } from '@/components/desktop/ContextMenu';
 import { Visualizer } from './Visualizer';
 import { cls, fmtTime } from '@/services/util';
+import { loadLyrics, saveLrc, clearLrc } from '@/services/lyrics';
+import { activeLine, type LrcLine } from '@/services/lrc';
 
 export function Player(_: AppProps) {
   const p = usePlayer();
   const volume = useSystem((s) => s.settings.volume);
   const setSetting = useSystem((s) => s.setSetting);
-  const [view, setView] = useState<'library' | 'playlists'>('library');
+  const [view, setView] = useState<'library' | 'playlists' | 'lyrics'>('library');
+  const [lyr, setLyr] = useState<{ lines: LrcLine[]; source: 'imported' | 'demo' } | null>(null);
+  const lrcRef = useRef<HTMLInputElement>(null);
   const [plId, setPlId] = useState('');
   const [over, setOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -20,6 +24,29 @@ export function Player(_: AppProps) {
   const pl = p.playlists.find((x) => x.id === plId);
   const shown = view === 'playlists' && pl ? pl.trackIds.map((id) => p.tracks.find((t) => t.id === id)).filter(Boolean) as typeof p.tracks : p.tracks;
   const dur = p.duration || track?.duration || 0;
+
+  useEffect(() => {
+    let alive = true;
+    setLyr(null);
+    if (p.currentId) void loadLyrics(p.currentId).then((l) => alive && setLyr(l));
+    return () => { alive = false; };
+  }, [p.currentId]);
+  const lineIdx = lyr ? activeLine(lyr.lines, p.time) : -1;
+  useEffect(() => {
+    if (view === 'lyrics') {
+      const k = document.querySelector<HTMLElement>('.kara');
+      const n = k?.querySelector<HTMLElement>('.kl.now');
+      if (k && n) k.scrollTo({ top: n.offsetTop - k.clientHeight / 2 + n.clientHeight / 2, behavior: 'smooth' });
+    }
+  }, [lineIdx, view]);
+  const onLrc = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f || !p.currentId) return;
+    const n = await saveLrc(p.currentId, await f.text());
+    useSystem.getState().notify(n ? 'Lyrics imported' : 'No timestamps found', n ? `${n} synced lines attached to this track.` : 'Use an .lrc file with [mm:ss.xx] timestamps.', n ? 'success' : 'warn');
+    setLyr(await loadLyrics(p.currentId));
+  };
 
   const onFiles = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.length) void p.importFiles(e.target.files);
@@ -84,6 +111,7 @@ export function Player(_: AppProps) {
         <div className="pl-tabs">
           <button className={cls('st-tab', view === 'library' && 'on')} onClick={() => setView('library')}>Library ({p.tracks.length})</button>
           <button className={cls('st-tab', view === 'playlists' && 'on')} onClick={() => setView('playlists')}>Playlists ({p.playlists.length})</button>
+          <button className={cls('st-tab', view === 'lyrics' && 'on')} onClick={() => setView('lyrics')} data-testid="lyrics-tab">Karaoke 歌詞</button>
           <span className="grow" />
           <button className="btn small primary" onClick={() => fileRef.current?.click()}><Icon name="upload" size={12} /> Import audio</button>
           <input ref={fileRef} type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac" multiple hidden onChange={onFiles} data-testid="audio-input" />
@@ -99,7 +127,33 @@ export function Player(_: AppProps) {
             {pl && <button className="btn small danger" onClick={() => { p.deletePlaylist(pl.id); setPlId(''); }}>Delete</button>}
           </div>
         )}
-        <ul className="pl-list" aria-label="Tracks">
+        {view === 'lyrics' && (
+          <div className="pl-lyrics" data-testid="lyrics">
+            {lyr ? (
+              <>
+                <div className="kara" aria-live="polite">
+                  {lyr.lines.map((l, i) => (
+                    <p key={i} className={cls('kl', i === lineIdx && 'now', i < lineIdx && 'past')} onClick={() => p.seek(l.t)}>{l.text || '♪'}</p>
+                  ))}
+                </div>
+                <div className="pl-lrc-bar">
+                  <span className="dim">{lyr.source === 'demo' ? 'Original demo lyrics, synced to the bar grid.' : 'Imported .lrc lyrics.'}</span>
+                  <span className="grow" />
+                  {lyr.source === 'imported' && <button className="btn small" onClick={() => void clearLrc(p.currentId).then(() => loadLyrics(p.currentId).then(setLyr))}>Remove</button>}
+                  <button className="btn small primary" onClick={() => lrcRef.current?.click()}>Import .lrc</button>
+                </div>
+              </>
+            ) : (
+              <div className="kara-empty">
+                <p className="dim">No synced lyrics for this track.</p>
+                <button className="btn primary" onClick={() => lrcRef.current?.click()} disabled={!p.currentId}>Import .lrc file</button>
+                <p className="dim pl-note">LRC files contain lines like [00:12.50] your text. Lyrics stay on your device.</p>
+              </div>
+            )}
+            <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={(e) => void onLrc(e)} data-testid="lrc-input" />
+          </div>
+        )}
+        <ul className="pl-list" aria-label="Tracks" hidden={view === 'lyrics'}>
           {shown.map((t, i) => (
             <li key={t.id}>
               <button className={cls('pl-row', t.id === p.currentId && 'on')} onClick={() => void p.playTrack(t.id, view === 'playlists' ? plId : '')} onContextMenu={(e) => trackMenu(e, t.id)} data-track={t.id}>

@@ -224,3 +224,14 @@
 .photo-wall { position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center; background: var(--bg); }
 .photo-wall .pw-blur { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; filter: blur(28px) brightness(0.55) saturate(1.2); }
 .photo-wall .pw-main { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
+/* Taskbar mini player */
+.mini-player { display: flex; align-items: center; gap: 2px; padding-right: 8px; border-right: 1px solid var(--line-soft); }
+.mp-btn { width: 26px; height: 26px; display: grid; place-items: center; background: none; border: 1px solid transparent; color: var(--accent); padding: 0; }
+.mp-btn:hover { background: rgba(var(--accent-rgb), 0.25); border-color: var(--line); }
+.mp-play { border-color: var(--line-soft); }
+.mp-title { position: relative; max-width: 150px; min-width: 70px; height: 26px; margin-left: 6px; padding: 0 6px; background: rgba(var(--accent-rgb), 0.08); border: 1px solid var(--line-soft); font-size: 0.8em; text-align: left; overflow: hidden; white-space: nowrap; }
+.mp-title span { position: relative; z-index: 1; display: block; overflow: hidden; text-overflow: ellipsis; }
+.mp-title i { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+@media (max-width: 900px) { .mp-title { display: none; } }
+@media (max-width: 560px) { .mini-player { display: none; } }

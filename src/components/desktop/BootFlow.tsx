@@ -6,6 +6,7 @@ import { useWindows } from '@/store/windowStore';
 import { playSfx } from '@/services/sfx';
 import { getCtx } from '@/services/audioContext';
 import { MIKU_PHOTOS } from '@/services/art';
+import { spawnBurst } from '@/services/fx';
 import { fmtClock, fmtDate, useClock } from '@/hooks/useClock';
 import { sha256 } from '@/services/util';
 import { Wallpaper } from './Wallpaper';
@@ -141,7 +142,7 @@ function LockArt() {
   if (!ok) return null;
   const p = MIKU_PHOTOS[i];
   return (
-    <figure className="lock-art" aria-hidden="true">
+    <figure className="lock-art" aria-hidden="true" onPointerDown={(e) => spawnBurst(e.clientX, e.clientY, 12)}>
       <img key={p.id} src={p.url} alt="" draggable={false} onError={() => setOk(false)} />
       <figcaption>{p.jp} · {p.title}</figcaption>
     </figure>

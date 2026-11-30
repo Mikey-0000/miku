@@ -19,6 +19,10 @@ export interface Settings {
   fontScale: number; // 0.9 .. 1.3
   companion: boolean;
   fastBoot: boolean;
+  slideshowSecs: number; // seconds per image in the Miku slideshow wallpaper
+  parallax: boolean;
+  sparkles: boolean; // click-to-react particles
+  reactive: boolean; // audio-reactive desktop
   username: string;
   passHash: string;
 }
@@ -54,6 +58,10 @@ export const DEFAULT_SETTINGS: Settings = {
   fontScale: 1,
   companion: true,
   fastBoot: false,
+  slideshowSecs: 12,
+  parallax: true,
+  sparkles: true,
+  reactive: true,
   username: 'guest',
   passHash: '',
 };

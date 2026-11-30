@@ -5,6 +5,7 @@ import { usePlayer } from '@/store/playerStore';
 import { useWindows } from '@/store/windowStore';
 import { useSystemEffects, useViewportFit } from '@/hooks/useSystemEffects';
 import { useShortcuts } from '@/hooks/useShortcuts';
+import { useReactive } from '@/hooks/useReactive';
 import { Boot, LockScreen, PowerOn, Shutdown } from '@/components/desktop/BootFlow';
 import { Desktop } from '@/components/desktop/Desktop';
 import { Taskbar, NotificationCenter } from '@/components/desktop/Taskbar';
@@ -23,6 +24,7 @@ export function App() {
 
   useSystemEffects();
   useShortcuts(phase === 'desktop');
+  useReactive();
   useViewportFit(useCallback(() => useWindows.getState().fit(), []));
 
   useEffect(() => {
