@@ -16,8 +16,8 @@ export function SlideshowWall({ className = 'wallpaper' }: { className?: string 
         <div key={p.id} className={`slide${n === i ? ' on' : ''}`}>
           {Math.abs(n - i) <= 1 || (i === 0 && n === MIKU_PHOTOS.length - 1) || (n === 0 && i === MIKU_PHOTOS.length - 1) ? (
             <>
-              <img className="pw-blur" src={p.url} alt="" draggable={false} />
-              <img className="pw-main" src={p.url} alt="" draggable={false} />
+              <img className="pw-blur" src={p.url} alt="" decoding="async" draggable={false} />
+              <img className="pw-main" src={p.url} alt="" decoding="async" draggable={false} />
             </>
           ) : null}
         </div>

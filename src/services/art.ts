@@ -38,6 +38,8 @@ export interface Artwork {
   title: string;
   jp: string;
   url: string;
+  /** Small preview for grids and pickers; falls back to `url`. */
+  thumb?: string;
   tags?: string[];
 }
 
@@ -89,16 +91,16 @@ function scene(kind: 'circuit' | 'sakura' | 'snow' | 'glitch' | 'stage' | 'leek'
 
 /** Miku collection: user-supplied illustrations in public/miku/, served unmodified at original resolution. */
 export const MIKU_PHOTOS: Artwork[] = [
-  { id: 'miku-01', title: 'Headphones', jp: 'ヘッドホン', url: './miku/miku-01.jpg', tags: ['headphones', 'closeup'] },
-  { id: 'miku-02', title: 'Chaining Intention', jp: 'ハチュネ', url: './miku/miku-02.jpg', tags: ['glasses', 'leek', 'wink'] },
-  { id: 'miku-03', title: 'Vocaloid 2', jp: 'ボーカロイド', url: './miku/miku-03.jpg', tags: ['chibi', 'leek', 'vocaloid'] },
-  { id: 'miku-04', title: 'Music Note', jp: '音符', url: './miku/miku-04.jpg', tags: ['music', 'headphones'] },
-  { id: 'miku-05', title: 'Teal Portrait', jp: 'ポートレート', url: './miku/miku-05.jpg', tags: ['portrait', 'teal'] },
-  { id: 'miku-06', title: 'Heart', jp: 'ハート', url: './miku/miku-06.jpg', tags: ['heart', 'chibi'] },
-  { id: 'miku-07', title: 'Daydream', jp: '夢うつつ', url: './miku/miku-07.jpg', tags: ['daydream', 'longhair'] },
-  { id: 'miku-08', title: 'Snow Night', jp: '雪夜', url: './miku/miku-08.jpg', tags: ['snow', 'night'] },
-  { id: 'miku-09', title: 'Window Seat', jp: '窓辺', url: './miku/miku-09.jpg', tags: ['window', 'sky'] },
-  { id: 'miku-10', title: 'Wink', jp: 'ウィンク', url: './miku/miku-10.jpg', tags: ['wink', 'circles'] },
+  { id: 'miku-01', title: 'Headphones', jp: 'ヘッドホン', url: './miku/miku-01.jpg', thumb: './miku/thumbs/miku-01.jpg', tags: ['headphones', 'closeup'] },
+  { id: 'miku-02', title: 'Chaining Intention', jp: 'ハチュネ', url: './miku/miku-02.jpg', thumb: './miku/thumbs/miku-02.jpg', tags: ['glasses', 'leek', 'wink'] },
+  { id: 'miku-03', title: 'Vocaloid 2', jp: 'ボーカロイド', url: './miku/miku-03.jpg', thumb: './miku/thumbs/miku-03.jpg', tags: ['chibi', 'leek', 'vocaloid'] },
+  { id: 'miku-04', title: 'Music Note', jp: '音符', url: './miku/miku-04.jpg', thumb: './miku/thumbs/miku-04.jpg', tags: ['music', 'headphones'] },
+  { id: 'miku-05', title: 'Teal Portrait', jp: 'ポートレート', url: './miku/miku-05.jpg', thumb: './miku/thumbs/miku-05.jpg', tags: ['portrait', 'teal'] },
+  { id: 'miku-06', title: 'Heart', jp: 'ハート', url: './miku/miku-06.jpg', thumb: './miku/thumbs/miku-06.jpg', tags: ['heart', 'chibi'] },
+  { id: 'miku-07', title: 'Daydream', jp: '夢うつつ', url: './miku/miku-07.jpg', thumb: './miku/thumbs/miku-07.jpg', tags: ['daydream', 'longhair'] },
+  { id: 'miku-08', title: 'Snow Night', jp: '雪夜', url: './miku/miku-08.jpg', thumb: './miku/thumbs/miku-08.jpg', tags: ['snow', 'night'] },
+  { id: 'miku-09', title: 'Window Seat', jp: '窓辺', url: './miku/miku-09.jpg', thumb: './miku/thumbs/miku-09.jpg', tags: ['window', 'sky'] },
+  { id: 'miku-10', title: 'Wink', jp: 'ウィンク', url: './miku/miku-10.jpg', thumb: './miku/thumbs/miku-10.jpg', tags: ['wink', 'circles'] },
 ];
 
 export const ARTWORKS: Artwork[] = [

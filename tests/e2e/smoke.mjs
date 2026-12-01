@@ -160,7 +160,7 @@ if (await page.locator('.win[data-app=arcade]').count()) {
         window.dispatchEvent(new KeyboardEvent('keydown', { code: codes[n.lane], key: codes[n.lane], bubbles: true }));
         window.dispatchEvent(new KeyboardEvent('keyup', { code: codes[n.lane], bubbles: true }));
       }
-      requestAnimationFrame(loop);
+      setTimeout(loop, 2);
     };
     loop();
   });

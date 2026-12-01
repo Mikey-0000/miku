@@ -49,6 +49,7 @@ export function Arcade(_: AppProps) {
   const pressed = useRef<number[]>([0, 0, 0, 0]);
   const flash = useRef<{ lane: number; j: Judgement; at: number } | null>(null);
   const bgImg = useRef<HTMLImageElement | null>(null);
+  const bgCache = useRef<{ key: string; canvas: HTMLCanvasElement } | null>(null);
   const fxRef = useRef<{ parts: Array<{ x: number; y: number; vx: number; vy: number; t0: number; col: string }>; rings: Array<{ x: number; t0: number }>; milestone: { text: string; at: number } | null; shakeUntil: number }>({ parts: [], rings: [], milestone: null, shakeUntil: 0 });
   const phaseRef = useRef<Phase>('menu');
   phaseRef.current = phase;
@@ -136,12 +137,20 @@ export function Arcade(_: AppProps) {
     }
     const bg = bgImg.current;
     if (prefsRef.current.bg && bg && bg.complete && bg.naturalWidth) {
-      // "cover" fit, slowly zooming with the combo tier
+      // Pre-scale the illustration once per size/zoom step into an offscreen canvas (cheap to blit every frame).
       const sc = Math.max(w / bg.naturalWidth, h / bg.naturalHeight) * (1.02 + tier * 0.015);
-      const iw = bg.naturalWidth * sc;
-      const ih = bg.naturalHeight * sc;
+      const iw = Math.round(bg.naturalWidth * sc);
+      const ih = Math.round(bg.naturalHeight * sc);
+      const key = `${bg.src}|${iw}x${ih}`;
+      if (bgCache.current?.key !== key) {
+        const oc = document.createElement('canvas');
+        oc.width = iw;
+        oc.height = ih;
+        oc.getContext('2d')?.drawImage(bg, 0, 0, iw, ih);
+        bgCache.current = { key, canvas: oc };
+      }
       ctx.globalAlpha = 0.4 + tier * 0.05;
-      ctx.drawImage(bg, (w - iw) / 2, (h - ih) / 2, iw, ih);
+      ctx.drawImage(bgCache.current.canvas, Math.round((w - iw) / 2), Math.round((h - ih) / 2));
       ctx.globalAlpha = 1;
       const shade = ctx.createLinearGradient(0, 0, 0, h);
       shade.addColorStop(0, 'rgba(2,10,13,0.55)');

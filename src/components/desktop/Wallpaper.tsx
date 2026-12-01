@@ -93,8 +93,8 @@ function WallpaperInner({ id, className }: { id: string; className: string }) {
     // instead of being stretched to fill the screen.
     return (
       <div className={`${className} photo-wall`} aria-hidden="true">
-        <img className="pw-blur" src={image} alt="" draggable={false} />
-        <img className="pw-main" src={image} alt="" draggable={false} />
+        <img className="pw-blur" src={image} alt="" decoding="async" draggable={false} />
+        <img className="pw-main" src={image} alt="" decoding="async" draggable={false} />
       </div>
     );
   }

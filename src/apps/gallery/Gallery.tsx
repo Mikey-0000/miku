@@ -20,6 +20,7 @@ interface Item {
   title: string;
   url: string;
   mine: boolean;
+  thumb: string;
   base: string[]; // built-in tags
   tags: string[]; // effective tags (built-in unless edited)
 }
@@ -63,8 +64,8 @@ export function Gallery(_: AppProps) {
 
   const items: Item[] = useMemo(
     () => [
-      ...ARTWORKS.map((a) => ({ id: a.id, wall: `art:${a.id}`, title: a.title, url: a.url, mine: false, base: a.tags ?? [], tags: userTags[a.id] ?? a.tags ?? [] })),
-      ...mine.map((m) => ({ id: m.id, wall: `img:${m.id}`, title: m.name, url: m.url, mine: true, base: [] as string[], tags: userTags[m.id] ?? [] })),
+      ...ARTWORKS.map((a) => ({ id: a.id, wall: `art:${a.id}`, title: a.title, url: a.url, thumb: a.thumb ?? a.url, mine: false, base: a.tags ?? [], tags: userTags[a.id] ?? a.tags ?? [] })),
+      ...mine.map((m) => ({ id: m.id, wall: `img:${m.id}`, title: m.name, url: m.url, thumb: m.url, mine: true, base: [] as string[], tags: userTags[m.id] ?? [] })),
     ],
     [mine, userTags],
   );
@@ -202,7 +203,7 @@ export function Gallery(_: AppProps) {
       <div className="gl-grid">
         {shown.map((it) => (
           <button key={it.id} className={cls('gl-thumb', wallpaper === it.wall && 'is-wall')} onClick={() => open(it.id)} aria-label={`Open ${it.title}`} data-item={it.id}>
-            <img src={it.url} alt={it.title} loading="lazy" draggable={false} />
+            <img src={it.thumb} alt={it.title} loading="lazy" decoding="async" draggable={false} />
             <span>{favs.includes(it.id) ? '★ ' : ''}{it.title}</span>
             {wallpaper === it.wall && <em>WALLPAPER</em>}
           </button>

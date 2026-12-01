@@ -117,7 +117,7 @@ export function Settings({ props }: AppProps) {
             <h3>Miku slideshow &amp; interaction</h3>
             <div className="st-grid wp">
               <button className={cls('st-card wpc', curWp === 'slideshow' && 'on')} onClick={() => { setWallpaperHere('slideshow'); playSfx('click'); }} aria-pressed={curWp === 'slideshow'} data-wallpaper="slideshow">
-                <img src={ARTWORKS[0].url} alt="" />
+                <img src={ARTWORKS[0].thumb ?? ARTWORKS[0].url} alt="" loading="lazy" decoding="async" />
                 <b>Miku Slideshow</b>
                 <small className="dim jp">スライドショー</small>
               </button>
@@ -133,7 +133,7 @@ export function Settings({ props }: AppProps) {
             <div className="st-grid wp">
               {ARTWORKS.map((a) => (
                 <button key={a.id} className={cls('st-card wpc', curWp === `art:${a.id}` && 'on')} onClick={() => setWallpaperHere(`art:${a.id}`)} aria-pressed={curWp === `art:${a.id}`}>
-                  <img src={a.url} alt="" />
+                  <img src={a.thumb ?? a.url} alt="" loading="lazy" decoding="async" />
                   <b>{a.title}</b>
                 </button>
               ))}
