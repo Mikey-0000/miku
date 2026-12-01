@@ -88,6 +88,8 @@ export function Settings({ props }: AppProps) {
             </div>
             <h3>Effects</h3>
             <label className="st-check"><input type="checkbox" checked={s.crt} onChange={(e) => set('crt', e.target.checked)} /> CRT scanlines &amp; vignette</label>
+            <label className="st-check"><input type="checkbox" checked={s.lockWidgets} onChange={(e) => set('lockWidgets', e.target.checked)} /> Lock-screen widgets (now playing, up next)</label>
+            <label className="st-check"><input type="checkbox" checked={s.lockWeather} disabled={!s.lockWidgets} onChange={(e) => set('lockWeather', e.target.checked)} /> Weather on the lock screen <small className="dim">— asks for your browser location (rounded to ~11 km) and contacts open-meteo.com</small></label>
             <label className="st-check"><input type="checkbox" checked={s.companion} onChange={(e) => set('companion', e.target.checked)} /> Show desktop companion</label>
           </section>
         )}

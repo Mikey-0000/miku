@@ -66,3 +66,28 @@ test('palette ranking prefers exact, prefix, word-prefix, then fuzzy', () => {
   assert.equal(rankEntries('', es).length, 4, 'empty query lists everything');
   assert.equal(scoreEntry('Ｓettings', { label: 'settings' }) >= 0, true);
 });
+
+import { parseWeather, describeWeather, fmtTemp, isFresh, weatherUrl, upNext, coarse } from '../../src/services/weatherLogic';
+
+test('weather: parse Open-Meteo, reject junk, coarse location', () => {
+  const w = parseWeather({ current: { temperature_2m: 3.6, weather_code: 71, is_day: 0 } }, 1000);
+  assert.deepEqual([w?.label, w?.icon, w?.isDay, fmtTemp(w!.tempC), fmtTemp(w!.tempC, true)], ['Snow', '❄', false, '4°C', '38°F']);
+  assert.equal(parseWeather({}), null);
+  assert.equal(parseWeather({ current: { temperature_2m: 'x', weather_code: 1 } }), null);
+  assert.equal(parseWeather({ current: { temperature_2m: null, weather_code: 1 } }), null);
+  assert.equal(describeWeather(0, true).icon, '☀');
+  assert.equal(describeWeather(0, false).icon, '☾');
+  assert.equal(describeWeather(123, true).label, 'Unknown');
+  assert.equal(coarse(51.50735), 51.5);
+  assert.match(weatherUrl(51.50735, -0.12776), /latitude=51\.5&longitude=-0\.1&/);
+  assert.equal(isFresh(w, 1000 + 60_000), true);
+  assert.equal(isFresh(w, 1000 + 31 * 60_000), false);
+  assert.equal(isFresh(null), false);
+});
+
+test('up next wraps and needs two tracks', () => {
+  assert.equal(upNext(['a', 'b', 'c'], 'a'), 'b');
+  assert.equal(upNext(['a', 'b', 'c'], 'c'), 'a');
+  assert.equal(upNext(['a'], 'a'), null);
+  assert.equal(upNext(['a', 'b'], 'zzz'), 'a', 'unknown current starts from the top');
+});

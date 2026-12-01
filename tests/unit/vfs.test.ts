@@ -55,3 +55,46 @@ test('initial fs contains the four hidden narrative files', () => {
     assert.equal(V.getNode(fs, p)?.type, 'file', p);
   }
 });
+
+const { trashNode, restoreNode, moveNode, getNode: gn, mkdirp: mk, writeFile: wf } = V;
+const createRootForTest = (): V.FsDir => ({ type: 'dir', children: {}, mtime: 0 });
+test('trash remembers the origin and restore puts it back', () => {
+  let r = createRootForTest();
+  r = mk(r, '/Documents/work'); r = mk(r, '/Trash');
+  r = wf(r, '/Documents/work/a.txt', 'hi');
+  r = trashNode(r, '/Documents/work/a.txt');
+  assert.equal(gn(r, '/Documents/work/a.txt'), null);
+  assert.equal((gn(r, '/Trash/a.txt') as { origin?: string }).origin, '/Documents/work/a.txt');
+  const back = restoreNode(r, '/Trash/a.txt');
+  assert.equal(back.to, '/Documents/work/a.txt');
+  assert.equal((gn(back.root, back.to) as { content: string }).content, 'hi');
+  assert.equal(gn(back.root, '/Trash/a.txt'), null);
+});
+
+test('restore recreates a deleted origin folder and avoids name collisions', () => {
+  let r = createRootForTest();
+  r = mk(r, '/Documents/old'); r = mk(r, '/Trash');
+  r = wf(r, '/Documents/old/n.txt', '1');
+  r = trashNode(r, '/Documents/old');
+  assert.equal(gn(r, '/Documents/old'), null);
+  const a = restoreNode(r, '/Trash/old');
+  assert.equal(a.to, '/Documents/old');
+  let r2 = createRootForTest(); r2 = mk(r2, '/Documents'); r2 = mk(r2, '/Trash');
+  r2 = wf(r2, '/Documents/x.txt', 'one'); r2 = trashNode(r2, '/Documents/x.txt'); r2 = wf(r2, '/Documents/x.txt', 'two');
+  const b = restoreNode(r2, '/Trash/x.txt');
+  assert.equal(b.to, '/Documents/x 2.txt');
+  assert.throws(() => restoreNode(r2, '/Documents/x.txt'));
+});
+
+test('moveNode moves into folders, renames on collision, refuses cycles', () => {
+  let r = createRootForTest();
+  r = mk(r, '/A/inner'); r = mk(r, '/B');
+  r = wf(r, '/A/f.txt', 'f'); r = wf(r, '/B/f.txt', 'other');
+  const m = moveNode(r, '/A/f.txt', '/B');
+  assert.equal(m.to, '/B/f 2.txt');
+  assert.equal(gn(m.root, '/A/f.txt'), null);
+  assert.throws(() => moveNode(r, '/A', '/A/inner'), /itself/);
+  assert.throws(() => moveNode(r, '/A/f.txt', '/B/f.txt'), /Not a directory/);
+  assert.equal(moveNode(r, '/A/f.txt', '/A').to, '/A/f.txt', 'same folder is a no-op');
+  assert.equal(moveNode(r, '/A/inner', '/').to, '/inner');
+});

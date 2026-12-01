@@ -288,3 +288,13 @@ input[type='range'] { accent-color: var(--accent); }
 .tb-share { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; font-size: 0.8em; }
 .tb-share .st-row { align-items: stretch; }
 .tb-share .input { flex: 1; min-width: 0; }
+
+/* Explorer: drag targets and preview pane */
+.fx-item.drop, .fx-place.drop, .fx-main.drop { outline: 2px dashed var(--accent2); outline-offset: -2px; background: rgba(var(--accent2-rgb), 0.16); }
+.fx-crumbs .link.drop { color: var(--accent2); text-decoration: underline; }
+.fx-item[draggable='true'] { cursor: grab; }
+.fx-preview { width: 220px; flex-shrink: 0; border-left: 1px solid var(--line-soft); padding: 10px; display: flex; flex-direction: column; gap: 6px; overflow: auto; background: rgba(0, 0, 0, 0.14); }
+.fx-preview .pv-name { word-break: break-word; color: var(--accent); }
+.fx-preview .pv-img { max-width: 100%; border: 1px solid var(--line-soft); }
+.fx-preview .pv-text { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 0.78em; color: var(--text); max-height: 100%; }
+@media (max-width: 720px) { .fx-preview { display: none; } }

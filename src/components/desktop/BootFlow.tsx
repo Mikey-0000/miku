@@ -149,6 +149,8 @@ function LockArt() {
   );
 }
 
+import { LockWidgets } from './LockWidgets';
+
 export function LockScreen() {
   const username = useSystem((s) => s.settings.username);
   const passHash = useSystem((s) => s.settings.passHash);
@@ -201,6 +203,7 @@ export function LockScreen() {
         <button className="btn primary" type="submit" autoFocus={!passHash}>LOG IN ▶</button>
         {!passHash && <div className="dim" style={{ fontSize: '0.8em' }}>or press Enter</div>}
       </form>
+      <LockWidgets />
       <div className="credit">{OS_NAME} · developer credit {DEV_CREDIT}</div>
     </div>
   );

@@ -17,6 +17,10 @@ interface FsState {
   /** Delete: first delete moves to /Trash, deleting from /Trash is permanent. */
   remove: (path: string) => boolean;
   rename: (from: string, to: string) => boolean;
+  /** Move into another folder (drag and drop). Returns the new path or null on error. */
+  move: (from: string, toDir: string) => string | null;
+  /** Put a trashed item back where it came from. Returns the restored path or null. */
+  restore: (path: string) => string | null;
   emptyTrash: () => void;
   read: (path: string) => string | null;
   reset: () => void;
@@ -61,10 +65,27 @@ export const useFs = create<FsState>()((set, get) => ({
       if (node?.type === 'file' && node.ref) void idbDelete(node.ref.store, node.ref.key);
       return get().apply((r) => V.removeNode(r, path));
     }
-    return get().apply((r) => {
-      const name = V.uniqueName(r, '/Trash', V.basename(path));
-      return V.renameNode(r, path, `/Trash/${name}`);
+    return get().apply((r) => V.trashNode(r, path));
+  },
+
+  move: (from, toDir) => {
+    let to: string | null = null;
+    get().apply((r) => {
+      const m = V.moveNode(r, from, toDir);
+      to = m.to;
+      return m.root;
     });
+    return to;
+  },
+
+  restore: (path) => {
+    let to: string | null = null;
+    get().apply((r) => {
+      const m = V.restoreNode(r, path);
+      to = m.to;
+      return m.root;
+    });
+    return to;
   },
 
   rename: (from, to) => get().apply((r) => V.renameNode(r, from, to)),

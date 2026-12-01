@@ -6,11 +6,14 @@ export interface FsFile {
   mtime: number;
   /** Optional reference to a blob stored in IndexedDB (audio/images imported by the user). */
   ref?: { store: 'tracks' | 'images'; key: string };
+  /** Where the file lived before it was moved to /Trash. */
+  origin?: string;
 }
 export interface FsDir {
   type: 'dir';
   children: Record<string, FsNode>;
   mtime: number;
+  origin?: string;
 }
 export type FsNode = FsFile | FsDir;
 
@@ -161,4 +164,46 @@ export function walk(root: FsDir, from = '/'): Entry[] {
   const start = getNode(root, from);
   if (start) visit(from, start);
   return out;
+}
+
+const join2 = (dir: string, name: string) => (dir === '/' ? '' : dir) + '/' + name;
+
+/** Move `from` into the directory `toDir`, picking a free name on collision. Returns the new tree and the new path. */
+export function moveNode(root: FsDir, from: string, toDir: string, now = Date.now()): { root: FsDir; to: string } {
+  const node = getNode(root, from);
+  if (!node) throw new FsError(`No such file or directory: ${from}`);
+  const target = getNode(root, toDir);
+  if (!target || target.type !== 'dir') throw new FsError(`Not a directory: ${toDir}`);
+  if (toDir === from || toDir.startsWith(from + '/')) throw new FsError('Cannot move a folder into itself');
+  if (dirname(from) === (toDir === '/' ? '/' : toDir)) return { root, to: from };
+  const base = basename(from);
+  const dot = base.lastIndexOf('.');
+  const name = target.children[base] ? (dot > 0 && node.type === 'file' ? uniqueName(root, toDir, base.slice(0, dot), base.slice(dot)) : uniqueName(root, toDir, base)) : base;
+  const to = join2(toDir, name);
+  return { root: renameNode(root, from, to, now), to };
+}
+
+/** Move to /Trash (renaming on collision) and remember where it came from so it can be restored. */
+export function trashNode(root: FsDir, path: string, now = Date.now()): FsDir {
+  if (path === '/Trash' || path.startsWith('/Trash/')) throw new FsError('Already in the Trash');
+  const moved = moveNode(root, path, '/Trash', now);
+  return mutate(moved.root, (d) => {
+    const n = getNode(d, moved.to);
+    if (n) n.origin = path;
+  });
+}
+
+/** Put a trashed item back where it came from (recreating missing folders). Falls back to /Documents with no recorded origin. */
+export function restoreNode(root: FsDir, trashPath: string, now = Date.now()): { root: FsDir; to: string } {
+  if (!trashPath.startsWith('/Trash/')) throw new FsError('Not in the Trash');
+  const node = getNode(root, trashPath);
+  if (!node) throw new FsError(`No such file or directory: ${trashPath}`);
+  const dir = node.origin ? dirname(node.origin) : '/Documents';
+  const prepared = mkdirp(root, dir, now);
+  const moved = moveNode(prepared, trashPath, dir, now);
+  const out = mutate(moved.root, (d) => {
+    const n = getNode(d, moved.to);
+    if (n) delete n.origin;
+  });
+  return { root: out, to: moved.to };
 }
