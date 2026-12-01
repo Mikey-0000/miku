@@ -12,6 +12,7 @@ import { launch, openFile } from './launch';
 import { setWallpaperHere } from './desks';
 import { tryCommand } from './intentRun';
 import { useCompanion } from '@/store/companionStore';
+import { canInstall, promptInstall } from './pwa';
 
 const MAX_FILES = 300;
 
@@ -51,6 +52,8 @@ export function buildEntries(): PaletteEntry[] {
   run('Add sticky note widget', 'Setting', 'widget notes', () => useWidgets.getState().add('notes'));
   run('Pause / resume music', 'Setting', 'play player', () => void usePlayer.getState().toggle());
   run('Next track', 'Setting', 'skip music', () => void usePlayer.getState().next());
+
+  if (canInstall()) run('Install MIKU OS as an app', 'Setting', 'pwa add to home screen offline', () => void promptInstall());
 
   const root = useFs.getState().root;
   let n = 0;

@@ -11,6 +11,7 @@ import { playSfx } from '@/services/sfx';
 import { sha256, cls } from '@/services/util';
 import { useFs } from '@/store/fsStore';
 import { ThemeBuilder } from './ThemeBuilder';
+import { isStandalone, promptInstall, useInstallable } from '@/services/pwa';
 import { idbClearAll } from '@/services/idb';
 import { DEV_CREDIT, OS_BUILD, OS_CODENAME, OS_NAME, OS_VERSION } from '@/config/credits';
 import type { StoredImage } from '@/components/desktop/Wallpaper';
@@ -52,6 +53,7 @@ export function Settings({ props }: AppProps) {
   }, [tab]);
 
   const set = sys.setSetting;
+  const installable = useInstallable();
   const deskNow = useWindows((w) => w.desk);
   const curWp = wallpaperFor(s, deskNow);
 
@@ -204,6 +206,12 @@ export function Settings({ props }: AppProps) {
 
         {tab === 'system' && (
           <section>
+            <h3>Install as an app <span className="jp dim">インストール</span></h3>
+            <p className="dim">MIKU OS works offline once loaded. Installing gives it its own window and icon.</p>
+            <div className="st-row">
+              <button className="btn primary" disabled={!installable} onClick={() => void promptInstall().then((ok) => ok && sys.notify('Installed', 'MIKU OS is now an app on this device.', 'success'))} data-testid="install-app">Install MIKU OS</button>
+              <span className="dim" role="status">{isStandalone() ? 'Running as an installed app.' : installable ? 'Ready to install.' : 'Not available right now — use your browser menu (“Install app” / “Add to Home Screen”).'}</span>
+            </div>
             <h3>User &amp; security</h3>
             <div className="st-row">
               <input className="input" value={name} onChange={(e) => setName(e.target.value)} aria-label="Display name" maxLength={20} />

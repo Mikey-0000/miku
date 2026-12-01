@@ -37,6 +37,12 @@ async function prepare() {
   if (existsSync(resolve(root, 'public'))) {
     await cp(resolve(root, 'public'), dist, { recursive: true });
   }
+  // Stamp the service worker with this build so each deploy gets a fresh cache (and old ones are removed).
+  const swPath = resolve(dist, 'sw.js');
+  if (existsSync(swPath)) {
+    const stamp = new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
+    await writeFile(swPath, (await readFile(swPath, 'utf8')).replace('%BUILD_VERSION%', stamp));
+  }
   // SPA-less static host helper: GitHub Pages ignores underscores unless told otherwise.
   await writeFile(resolve(dist, '.nojekyll'), '');
 }
