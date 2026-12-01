@@ -14,6 +14,7 @@ import { PhoneShell } from '@/components/desktop/PhoneShell';
 import { useIsPhone } from '@/hooks/usePhone';
 import { Desktop } from '@/components/desktop/Desktop';
 import { Taskbar, NotificationCenter } from '@/components/desktop/Taskbar';
+import { Tour, useAutoTour } from '@/components/desktop/Tour';
 import { CommandPalette } from '@/components/desktop/CommandPalette';
 import { MiniMiku } from '@/components/desktop/MiniMiku';
 import { StartMenu } from '@/components/desktop/StartMenu';
@@ -31,6 +32,7 @@ export function App() {
   const [notifOpen, setNotifOpen] = useState(false);
   const phone = useIsPhone();
 
+  useAutoTour(phase === 'desktop');
   useSystemEffects();
   useEffect(() => {
     document.documentElement.dataset.phone = String(phone);
@@ -76,6 +78,7 @@ export function App() {
       )}
       {shortcuts && phase === 'desktop' && <ShortcutsSheet />}
       {phase === 'desktop' && <CommandPalette />}
+      {phase === 'desktop' && <Tour />}
       <StageMode />
       <Toasts />
       <ContextMenu />

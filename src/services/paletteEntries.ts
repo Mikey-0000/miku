@@ -13,6 +13,7 @@ import { setWallpaperHere } from './desks';
 import { tryCommand } from './intentRun';
 import { useCompanion } from '@/store/companionStore';
 import { canInstall, promptInstall } from './pwa';
+import { downloadBackup } from './backup';
 
 const MAX_FILES = 300;
 
@@ -45,6 +46,8 @@ export function buildEntries(): PaletteEntry[] {
   out.push({ id: 'wp:slideshow', label: 'Wallpaper: Miku Slideshow', group: 'Setting', keywords: 'background desktop images', run: () => setWallpaperHere('slideshow') });
 
   const run = (label: string, group: PaletteEntry['group'], kw: string, fn: () => void) => out.push({ id: `cmd:${label}`, label, group, keywords: kw, run: fn });
+  run('Take the guided tour', 'Setting', 'tour help intro welcome tutorial onboarding', () => sys.setTour(true));
+  run('Export a backup of all my data', 'Setting', 'save download export backup data', () => void downloadBackup().then((r) => sys.notify('Backup saved', r.name, 'success')));
   run(s.phoneMode === 'on' ? 'Switch to the desktop layout' : 'Switch to the phone layout', 'Setting', 'phone mobile launcher touch layout', () => sys.setSetting('phoneMode', s.phoneMode === 'on' ? 'off' : 'on'));
   run('Concert Mode', 'Setting', 'stage full screen beat easter egg', () => sys.setStage(true));
   run('Lock screen', 'Setting', 'sign out', () => sys.setPhase('lock'));

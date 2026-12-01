@@ -622,3 +622,14 @@ kbd {
 .lw-meta small { font-size: 0.72em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lw-ctl { display: flex; gap: 4px; }
 .lw-wx .lw-ico { font-size: 1.8em; line-height: 1; }
+
+/* Guided tour */
+.tour { position: fixed; inset: 0; z-index: 9500; }
+.tour-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.62); }
+.tour-spot { position: absolute; border: 2px solid var(--accent); border-radius: 6px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.62), var(--glow); transition: all 0.25s ease; pointer-events: none; }
+.tour-card { position: absolute; width: min(340px, calc(100vw - 16px)); background: var(--glass-strong); border: 1px solid var(--accent); box-shadow: var(--glow); padding: 14px 16px; }
+.tour-card h3 { margin: 2px 0 6px; color: var(--accent); }
+.tour-card p { margin: 0 0 12px; line-height: 1.45; }
+.tour-count { font-size: 11px; }
+.tour-actions { display: flex; gap: 8px; align-items: center; }
+@media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } }

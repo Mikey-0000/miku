@@ -11,6 +11,8 @@ import { playSfx } from '@/services/sfx';
 import { sha256, cls } from '@/services/util';
 import { useFs } from '@/store/fsStore';
 import { ThemeBuilder } from './ThemeBuilder';
+import { downloadBackup, restoreBackup } from '@/services/backup';
+import { summarize, validateBackup } from '@/services/backupLogic';
 import { isStandalone, promptInstall, useInstallable } from '@/services/pwa';
 import { idbClearAll } from '@/services/idb';
 import { DEV_CREDIT, OS_BUILD, OS_CODENAME, OS_NAME, OS_VERSION } from '@/config/credits';
@@ -213,6 +215,8 @@ export function Settings({ props }: AppProps) {
                 <button key={m} className={'btn' + (s.phoneMode === m ? ' primary' : '')} role="radio" aria-checked={s.phoneMode === m} data-phone-mode={m} onClick={() => set('phoneMode', m)}>{m.toUpperCase()}</button>
               ))}
             </div>
+            <h3>Guided tour <span className="jp dim">ツアー</span></h3>
+            <div className="st-row"><button className="btn" data-testid="start-tour" onClick={() => sys.setTour(true)}>Take the tour again</button></div>
             <h3>Install as an app <span className="jp dim">インストール</span></h3>
             <p className="dim">MIKU OS works offline once loaded. Installing gives it its own window and icon.</p>
             <div className="st-row">
@@ -232,6 +236,25 @@ export function Settings({ props }: AppProps) {
             <h3>Progress</h3>
             <p className="dim">Wallpapers unlocked: {sys.unlocked.length}/{WALLPAPERS.filter((w) => w.locked).length} · Hidden files found: {sys.discoveries.length}/{DISCOVERIES.length}</p>
             <h3>Data</h3>
+            <p className="dim">Back up everything on this device — settings, files, music, images, scores — to one file, and restore it on any browser or device.</p>
+            <div className="st-row">
+              <button className="btn" data-testid="backup-export" onClick={() => void downloadBackup().then((r) => sys.notify('Backup saved', `${r.name} (${Math.ceil(r.bytes / 1024)} KB)`, 'success'))}>Export backup</button>
+              <label className="btn" tabIndex={0} role="button" onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget.querySelector('input') as HTMLInputElement).click()}>
+                Import backup
+                <input type="file" accept=".json,application/json" hidden data-testid="backup-import" aria-label="Import backup file" onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!f) return;
+                  const text = await f.text();
+                  const v = validateBackup(text);
+                  if (!v.ok) { sys.notify('Import failed', v.error, 'warn'); return; }
+                  const sm = summarize(v.file);
+                  if (!window.confirm(`Restore this backup? It replaces everything on this device (${sm.files} stored files, ${sm.tracks} tracks, ${sm.images} images).`)) return;
+                  const r = await restoreBackup(text);
+                  if (r.ok) location.reload(); else sys.notify('Import failed', r.error, 'warn');
+                }} />
+              </label>
+            </div>
             <div className="st-row">
               <button className="btn danger" onClick={async () => {
                 if (!window.confirm('Reset MIKU OS? This erases settings, files, imported music and images on this device.')) return;

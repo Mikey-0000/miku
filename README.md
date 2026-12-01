@@ -14,6 +14,8 @@ A browser-based **Virtual Diva operating system** inspired by Hatsune Miku and t
 - **Phone mode**: a launcher home screen, one full-screen app at a time, Back / Home / Recents and a notification shade. Automatic on narrow or touch screens; force it in Settings → System.
 - **Installable and offline**: a web app manifest and service worker — install it from your browser and it works with no network. Art ships as WebP with a JPEG fallback.
 - **Accessibility**: full keyboard navigation, labelled controls on every app (checked by an automated audit), high-contrast mode, reduced motion, text scaling.
+- **Backup and restore**: export everything (settings, files, music, images, scores) to one JSON file and restore it on any device — Settings → System. Files from other sources are validated and can only write MIKU OS's own keys.
+- **Guided tour** on first visit (skippable with Esc); replay it from Settings or the command palette.
 - **Secrets** that stay inside the virtual OS (try `help`, `neofetch`, `39`, `leek`, `concert`).
 - Persistence via localStorage + IndexedDB; nothing leaves your device (weather is opt-in and uses a coarse location).
 

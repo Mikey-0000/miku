@@ -26,6 +26,7 @@ export interface Settings {
   parallax: boolean;
   sparkles: boolean; // click-to-react particles
   reactive: boolean; // audio-reactive desktop
+  tourDone: boolean; // first-run guided tour has been seen or skipped
   phoneMode: 'auto' | 'on' | 'off'; // phone layout: launcher + full-screen apps
   miniMiku: boolean; // pose-reactive mini companion on the taskbar and window title bars
   dayPhase: 'auto' | 'dawn' | 'day' | 'dusk' | 'night'; // Day/Night wallpaper override
@@ -75,6 +76,7 @@ export const DEFAULT_SETTINGS: Settings = {
   parallax: true,
   sparkles: true,
   reactive: true,
+  tourDone: false,
   phoneMode: 'auto',
   miniMiku: true,
   dayPhase: 'auto',
@@ -109,6 +111,8 @@ interface SystemState extends Persisted {
   showShortcuts: boolean;
   taskView: boolean;
   palette: boolean;
+  tour: boolean;
+  setTour: (b: boolean) => void;
   overlay: null | 'concert' | 'resonance' | 'leek' | 'glitch' | 'sanku';
   stage: boolean; // Concert Mode (full-screen art + beat takeover)
   setPhase: (p: Phase) => void;
@@ -153,6 +157,7 @@ export const useSystem = create<SystemState>()((set, get) => ({
   taskView: false,
   overlay: null,
   palette: false,
+  tour: false,
   stage: false,
 
   setPhase: (phase) => set({ phase, startOpen: false }),
@@ -183,6 +188,7 @@ export const useSystem = create<SystemState>()((set, get) => ({
   clearHistory: () => set({ history: [] }),
   markRead: () => set((s) => ({ history: markAllRead(s.history) })),
   dismissHistory: (id) => set((s) => ({ history: dismissNotif(s.history, id) })),
+  setTour: (tour) => set(tour ? { tour, startOpen: false, palette: false } : { tour }),
   setPalette: (palette) => set({ palette, startOpen: false }),
 
   unlock: (id, silent) => {
