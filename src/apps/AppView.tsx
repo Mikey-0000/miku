@@ -11,6 +11,7 @@ import { Arcade } from './arcade/Arcade';
 import { Monitor } from './monitor/Monitor';
 import { Achievements } from './achievements/Achievements';
 import { Puzzle } from './puzzle/Puzzle';
+import { SynthStudio } from './synth/SynthStudio';
 import { PhotoStudio } from './photos/PhotoStudio';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
@@ -33,6 +34,7 @@ const REGISTRY: Record<string, ComponentType<AppProps>> = {
   achievements: Achievements,
   puzzle: Puzzle,
   photos: PhotoStudio,
+  synth: SynthStudio,
 };
 
 export function AppView({ appId, windowId, props }: { appId: string; windowId: string; props: Record<string, unknown> }) {

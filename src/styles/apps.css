@@ -353,3 +353,32 @@ input[type='range'] { accent-color: var(--accent); }
 .ps-help { font-size: 0.8em; margin: 0; }
 .ps-file { cursor: pointer; text-align: center; }
 @media (max-width: 720px) { .ps { flex-direction: column; } .ps-panel { width: auto; max-height: 50%; border-left: 0; border-top: 1px solid var(--line-soft); } }
+
+/* Arcade chart editor and custom charts */
+.be-stage { display: flex; gap: 10px; align-items: stretch; }
+.be-canvas { flex: 1; height: 300px; min-width: 0; background: var(--glass); border: 1px solid var(--line); }
+.be-pads { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; }
+.be-pad { min-width: 56px; min-height: 56px; font-size: 18px; }
+.ac-maps { display: flex; flex-direction: column; gap: 6px; }
+.ac-map { display: flex; gap: 4px; }
+.ac-map.on > .btn:first-child { border-color: var(--accent); box-shadow: var(--glow); }
+.ac-map > .btn:first-child { flex: 1; text-align: left; }
+
+/* Synth Studio */
+.synth { display: flex; flex-direction: column; gap: 8px; padding: 10px; height: 100%; overflow: auto; outline: none; }
+.syn-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.syn-bar label { display: flex; align-items: center; gap: 6px; }
+.syn-grid { display: flex; flex-direction: column; gap: 3px; }
+.syn-row { display: grid; grid-template-columns: 38px repeat(16, minmax(0, 1fr)); gap: 3px; align-items: center; }
+.syn-row.drum { margin-top: 0; }
+.syn-label { font-size: 11px; color: var(--dim); text-transform: uppercase; }
+.syn-cell { min-height: 26px; padding: 0; background: var(--glass); border: 1px solid var(--line-soft); border-radius: 2px; }
+.syn-cell.beat { border-color: var(--line); }
+.syn-cell.on { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.syn-row.drum .syn-cell.on { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+.syn-cell.now { outline: 2px solid var(--text); outline-offset: -1px; }
+.syn-keys { display: flex; height: 74px; position: relative; }
+.syn-key { flex: 1; min-width: 0; padding: 0; background: var(--text); color: #000; border: 1px solid #000; border-radius: 0 0 3px 3px; font-size: 10px; align-self: stretch; }
+.syn-key.black { background: #000; color: var(--text); height: 60%; margin: 0 -2.2% ; z-index: 2; flex: 0 0 4.4%; border-color: var(--line); }
+.syn-key.down { background: var(--accent); }
+.syn-key.black.down { background: var(--accent2); }

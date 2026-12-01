@@ -98,6 +98,7 @@ const P: Record<string, ReactNode> = {
   upload: <path d="M12 16V4M6 9l6-6 6 6M4 20h16" />,
   left: <path d="M15 5l-7 7 7 7" />,
   right: <path d="M9 5l7 7-7 7" />,
+  wave: <path d="M2 12h3l2-7 4 14 3-10 2 5 2-2h4" />,
   home: <path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" />,
   recents: <rect x="6" y="6" width="12" height="12" rx="1" />,
   grid: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,

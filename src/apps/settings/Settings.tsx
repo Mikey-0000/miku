@@ -11,6 +11,8 @@ import { playSfx } from '@/services/sfx';
 import { sha256, cls } from '@/services/util';
 import { useFs } from '@/store/fsStore';
 import { ThemeBuilder } from './ThemeBuilder';
+import { PACKS } from '@/services/soundPacks';
+import { clearCustomSound, hasCustomSound, previewBoot } from '@/services/bootSound';
 import { downloadBackup, restoreBackup } from '@/services/backup';
 import { summarize, validateBackup } from '@/services/backupLogic';
 import { isStandalone, promptInstall, useInstallable } from '@/services/pwa';
@@ -56,6 +58,9 @@ export function Settings({ props }: AppProps) {
 
   const set = sys.setSetting;
   const installable = useInstallable();
+  const [customBoot, setCustomBoot] = useState(false);
+  const [customRing, setCustomRing] = useState(false);
+  useEffect(() => { void hasCustomSound('boot').then(setCustomBoot); void hasCustomSound('ring').then(setCustomRing); }, [tab, s.bootSound, s.ringSound]);
   const deskNow = useWindows((w) => w.desk);
   const curWp = wallpaperFor(s, deskNow);
 
@@ -177,8 +182,29 @@ export function Settings({ props }: AppProps) {
               <input type="range" min={0} max={1} step={0.01} value={s.volume} onChange={(e) => set('volume', Number(e.target.value))} aria-label="Master volume" />
               <span>{Math.round(s.volume * 100)}%</span>
             </label>
+            <h4>Sound pack <span className="jp dim">サウンドパック</span></h4>
+            <div className="st-row" role="radiogroup" aria-label="Sound pack">
+              {PACKS.map((p) => (
+                <button key={p.id} className={'btn' + (s.soundPack === p.id ? ' primary' : '')} role="radio" aria-checked={s.soundPack === p.id} data-pack={p.id} title={p.blurb}
+                  onClick={() => { set('soundPack', p.id); setTimeout(() => playSfx('open', true), 30); }}>{p.name}</button>
+              ))}
+            </div>
+            <p className="dim">{PACKS.find((p) => p.id === s.soundPack)?.blurb}</p>
             <div className="st-row">
-              <button className="btn" onClick={() => playSfx('startup', true)}>▶ Test startup</button>
+              <button className="btn" data-testid="boot-custom" disabled={!customBoot} aria-pressed={s.bootSound === 'custom'} onClick={() => set('bootSound', s.bootSound === 'custom' ? 'pack' : 'custom')}>
+                Boot sound: {s.bootSound === 'custom' ? 'my Synth Studio loop' : 'from the pack'}
+              </button>
+              {customBoot && <button className="btn small" onClick={() => void clearCustomSound('boot').then(() => { setCustomBoot(false); set('bootSound', 'pack'); })}>Remove my loop</button>}
+              {!customBoot && <span className="dim">Make one in Synth Studio → “Use as boot sound”.</span>}
+            </div>
+            <div className="st-row">
+              <button className="btn" data-testid="ring-custom" disabled={!customRing} aria-pressed={s.ringSound === 'custom'} onClick={() => set('ringSound', s.ringSound === 'custom' ? 'pack' : 'custom')}>
+                Notification sound: {s.ringSound === 'custom' ? 'my Synth Studio loop' : 'from the pack'}
+              </button>
+              {customRing && <button className="btn small" onClick={() => void clearCustomSound('ring').then(() => { setCustomRing(false); set('ringSound', 'pack'); })}>Remove my loop</button>}
+            </div>
+            <div className="st-row">
+              <button className="btn" onClick={() => previewBoot()}>▶ Test startup</button>
               <button className="btn" onClick={() => playSfx('notify', true)}>▶ Test notification</button>
               <button className="btn" onClick={() => playSfx('unlock', true)}>▶ Test unlock</button>
             </div>

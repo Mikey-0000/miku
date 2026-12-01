@@ -1,6 +1,8 @@
 // Original synthesised UI sound effects (no samples). Respect the Sound setting.
 import { getCtx, getMaster } from './audioContext';
 import { useSystem } from '@/store/systemStore';
+import { applyPack, JINGLES, isPack } from './soundPacks';
+import { playCustomBoot, playCustomSound } from './bootSound';
 
 export type Sfx = 'click' | 'open' | 'close' | 'minimize' | 'notify' | 'error' | 'startup' | 'shutdown' | 'unlock' | 'hit' | 'miss';
 
@@ -48,8 +50,11 @@ export function playSfx(kind: Sfx, force = false): void {
   const ctx = getCtx();
   const master = getMaster();
   if (!ctx || !master) return;
+  if (kind === 'startup' && s.bootSound === 'custom' && playCustomBoot()) return;
+  if (kind === 'notify' && s.ringSound === 'custom' && playCustomSound('ring')) return;
+  const pack = isPack(s.soundPack) ? s.soundPack : 'classic';
   const now = ctx.currentTime;
-  for (const tone of PATTERNS[kind]) {
+  for (const tone of applyPack(pack, kind === 'startup' ? JINGLES[pack] : PATTERNS[kind])) {
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = tone.type ?? 'sine';

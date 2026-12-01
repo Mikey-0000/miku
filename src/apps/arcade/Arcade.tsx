@@ -11,6 +11,9 @@ import { hashString, cls, fmtTime } from '@/services/util';
 import { playSfx } from '@/services/sfx';
 import { engine } from '@/services/audioEngine';
 import { prefersReducedMotion } from '@/services/motion';
+import { BeatmapEditor } from './BeatmapEditor';
+import { MAPS_KEY, addMap, decodeBeatmap, encodeBeatmap, fitsTrack, toGameNotes, type Beatmap } from '@/services/beatmapLogic';
+import { uid } from '@/services/util';
 
 type Phase = 'menu' | 'countdown' | 'playing' | 'paused' | 'results';
 const KEYS: Record<string, Lane> = { KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3, ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3 };
@@ -40,6 +43,12 @@ export function Arcade(_: AppProps) {
   const [result, setResult] = useState<null | { score: number; grade: string; accuracy: number; maxCombo: number; perfect: number; great: number; good: number; miss: number; fullCombo: boolean; isBest: boolean; unlocked: string[]; rank: number }>(null);
   const [board, setBoard] = useState<Board>(() => loadBoard());
   const [err, setErr] = useState('');
+  const [maps, setMaps] = useState<Beatmap[]>(() => loadJSON<Beatmap[]>(MAPS_KEY, []));
+  const [chartId, setChartId] = useState<string | null>(null);
+  const [editor, setEditor] = useState(false);
+  const [shareCode, setShareCode] = useState('');
+  const [importCode, setImportCode] = useState('');
+  const [mapMsg, setMapMsg] = useState('');
 
   const canvas = useRef<HTMLCanvasElement>(null);
   const game = useRef<RhythmGame | null>(null);
@@ -58,7 +67,9 @@ export function Arcade(_: AppProps) {
 
   const track: TrackMeta | undefined = tracks.find((t) => t.id === trackId) ?? tracks[0];
   const needsBpm = track && !track.bpm;
-  const scoreKey = `${track?.id}:${diff}`;
+  const chart = chartId ? maps.find((m) => m.id === chartId) ?? null : null;
+  const scoreKey = `${track?.id}:${chart ? 'c-' + chart.id : diff}`;
+  const saveMaps = (next: Beatmap[]) => { setMaps(next); saveJSON(MAPS_KEY, next); };
   const best = highScores[scoreKey];
 
   const updatePref = (p: Partial<Prefs>) => {
@@ -356,7 +367,7 @@ export function Arcade(_: AppProps) {
     raf.current = requestAnimationFrame(loop);
   }
 
-  async function start() {
+  async function start(override?: Beatmap) {
     if (!track) return;
     setErr('');
     stopAudio();
@@ -374,7 +385,8 @@ export function Arcade(_: AppProps) {
     });
     const duration = isFinite(a.duration) && a.duration > 0 ? a.duration : track.duration || 60;
     const bpm = track.bpm ?? prefs.bpm;
-    const notes = generateChart({ bpm, duration, startBeat: track.chartStartBeat ?? 4, difficulty: diff, seed: hashString(track.id) });
+    const useChart = override ?? chart;
+    const notes = useChart ? toGameNotes(useChart) : generateChart({ bpm, duration, startBeat: track.chartStartBeat ?? 4, difficulty: diff, seed: hashString(track.id) });
     if (notes.length === 0) return setErr('Track too short to build a chart.');
     game.current = new RhythmGame(notes, diff);
     fxRef.current = { parts: [], rings: [], milestone: null, shakeUntil: 0 };
@@ -420,6 +432,22 @@ export function Arcade(_: AppProps) {
   const scores = useMemo(() => Object.entries(highScores).filter(([k]) => tracks.some((t) => k.startsWith(t.id + ':'))), [highScores, tracks]);
   const win = WINDOWS[diff];
 
+  if (phase === 'menu' && editor && track)
+    return (
+      <BeatmapEditor
+        track={track}
+        bpm={track.bpm ?? prefs.bpm}
+        onClose={() => setEditor(false)}
+        onSave={(m, play) => {
+          saveMaps(addMap(maps, m));
+          setChartId(m.id);
+          setEditor(false);
+          setMapMsg(`Saved “${m.name}” (${m.notes.length} notes).`);
+          if (play) setTimeout(() => void start(m), 50);
+        }}
+      />
+    );
+
   if (phase === 'menu')
     return (
       <div className="ac menu">
@@ -464,6 +492,35 @@ export function Arcade(_: AppProps) {
             {best && <p>Best: <b>{best.score.toLocaleString()}</b> · {best.grade} · {(best.accuracy * 100).toFixed(1)}% · {best.combo} combo</p>}
             <button className="btn primary big" onClick={() => void start()} data-testid="arcade-start">▶ START</button>
             {err && <p role="alert" style={{ color: 'var(--danger)' }}>{err}</p>}
+            <h3>Charts</h3>
+            <div className="ac-maps" data-testid="chart-list">
+              <button className={cls('btn small', !chart && 'on')} aria-pressed={!chart} onClick={() => setChartId(null)} data-chart="auto">Auto chart ({diff})</button>
+              {maps.map((m) => (
+                <div key={m.id} className={cls('ac-map', chartId === m.id && 'on')} data-chart={m.id}>
+                  <button className="btn small" aria-pressed={chartId === m.id} onClick={() => setChartId(m.id)}>{m.name} <small className="dim">{m.notes.length} notes</small></button>
+                  <button className="btn small" aria-label={`Share code for ${m.name}`} data-testid="map-share" onClick={() => { const c = encodeBeatmap(m); setShareCode(c); navigator.clipboard?.writeText(c).catch(() => undefined); setMapMsg('Share code copied — send it to a friend.'); }}>Share</button>
+                  <button className="btn small danger" aria-label={`Delete ${m.name}`} onClick={() => { saveMaps(maps.filter((x) => x.id !== m.id)); if (chartId === m.id) setChartId(null); }}>×</button>
+                </div>
+              ))}
+              {chart && track && !fitsTrack(chart.dur, track.duration) && <p className="dim">This chart was made for a {fmtTime(chart.dur)} song — it may not line up with this one.</p>}
+              <div className="st-row">
+                <button className="btn" onClick={() => setEditor(true)} data-testid="editor-open" disabled={!track}>● Record a chart</button>
+              </div>
+              <div className="st-row">
+                <input className="input" placeholder="Paste a chart code (MKB1.…)" value={importCode} onChange={(e) => setImportCode(e.target.value)} aria-label="Chart code" data-testid="map-import-input" />
+                <button className="btn" disabled={!importCode.trim()} data-testid="map-import" onClick={() => {
+                  const d = decodeBeatmap(importCode);
+                  if (!d) return setMapMsg('That code is not valid.');
+                  const m: Beatmap = { ...d, id: uid('map') };
+                  saveMaps(addMap(maps, m));
+                  setChartId(m.id);
+                  setImportCode('');
+                  setMapMsg(`Imported “${m.name}” (${m.notes.length} notes).`);
+                }}>Import</button>
+              </div>
+              {shareCode && <input className="input" readOnly value={shareCode} aria-label="Share code" data-testid="map-code" onFocus={(e) => e.currentTarget.select()} />}
+              {mapMsg && <p role="status" className="ok" data-testid="map-msg">{mapMsg}</p>}
+            </div>
             <h3>Unlockables</h3>
             <ul className="ac-unl">
               <li className={cls(unlocked.includes('gold') && 'ok')}>{unlocked.includes('gold') ? '✓' : '○'} Golden Stage wallpaper — earn an S rank</li>

@@ -21,6 +21,7 @@ export const APPS: AppMeta[] = [
   { id: 'archive', title: 'Vocaloid Archive', jp: 'アーカイブ', icon: 'archive', w: 860, h: 560, single: true, blurb: 'Characters, producers, albums, history' },
   { id: 'arcade', title: 'Arcade', jp: 'アーケード', icon: 'arcade', w: 700, h: 580, single: true, blurb: 'Four-key rhythm game' },
   { id: 'achievements', title: 'Achievements', jp: '実績', icon: 'star', w: 720, h: 540, single: true, blurb: 'Track secrets, scores and rewards' },
+  { id: 'synth', title: 'Synth Studio', jp: 'シンセ', icon: 'wave', w: 780, h: 600, single: true, blurb: 'Step sequencer, voices and a keyboard — export loops' },
   { id: 'puzzle', title: 'Art Puzzles', jp: 'アートパズル', icon: 'puzzle', w: 760, h: 620, single: true, blurb: 'Sliding-tile and swap puzzles from the gallery' },
   { id: 'photos', title: 'Photo Studio', jp: 'フォトスタジオ', icon: 'brush', w: 940, h: 640, single: true, blurb: 'Crop, filter and decorate images' },
   { id: 'monitor', title: 'System Monitor', jp: 'モニター', icon: 'monitor', w: 700, h: 500, single: true, blurb: 'Simulated stats and app management' },

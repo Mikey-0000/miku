@@ -14,6 +14,9 @@ export interface Settings {
   sound: boolean;
   volume: number; // 0..1
   startupSound: boolean;
+  soundPack: 'classic' | 'chiptune' | 'sakura' | 'glitch'; // UI sound theme
+  ringSound: 'pack' | 'custom'; // notification sound
+  bootSound: 'pack' | 'custom'; // custom = a loop exported from Synth Studio
   cursor: CursorId;
   motion: MotionPref;
   crt: boolean;
@@ -64,6 +67,9 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   volume: 0.6,
   startupSound: true,
+  soundPack: 'classic',
+  bootSound: 'pack',
+  ringSound: 'pack',
   cursor: 'default',
   motion: 'system',
   crt: false,
