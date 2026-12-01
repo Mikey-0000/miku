@@ -1,0 +1,64 @@
+/* Phone layout. Windows keep their normal markup; here the active one is forced full-screen. */
+:root[data-phone='true'] body { overscroll-behavior: none; }
+.phone {
+  position: fixed; inset: 0; overflow: hidden; color: var(--text);
+  --sb: 30px; --nav: 56px;
+  padding-top: env(safe-area-inset-top);
+}
+.phone .wallpaper { position: absolute; inset: 0; }
+.ph-status {
+  position: absolute; z-index: 400; top: env(safe-area-inset-top, 0); left: 0; right: 0; height: var(--sb);
+  display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 12px;
+  background: linear-gradient(var(--glass-strong), transparent);
+}
+.ph-time { font-weight: 700; margin-right: auto; }
+.ph-shade-btn { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 40px; margin: -5px 0; background: none; border: 0; color: inherit; position: relative; }
+.ph-badge { background: var(--accent2); color: #000; border-radius: 9px; font-size: 10px; padding: 0 5px; }
+.ph-net { font-size: 10px; color: var(--dim); }
+.ph-home { position: absolute; inset: var(--sb) 0 var(--nav) 0; display: flex; flex-direction: column; padding: 8px 14px 10px; gap: 12px; overflow-y: auto; z-index: 2; }
+.ph-clock { text-align: center; padding: 14px 0 2px; text-shadow: 0 2px 14px #000; }
+.ph-big { font-size: 46px; font-weight: 700; letter-spacing: 2px; color: var(--accent); }
+.ph-sub { font-size: 12px; color: var(--text); opacity: 0.85; }
+.ph-search { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: var(--glass); border: 1px solid var(--line); color: var(--dim); text-align: left; border-radius: 22px; }
+.ph-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 6px; align-content: start; flex: 1; padding-top: 6px; }
+.ph-app { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: 0; color: var(--text); min-height: 44px; padding: 2px; text-shadow: 0 1px 6px #000; }
+.ph-ico { width: 56px; height: 56px; display: grid; place-items: center; background: var(--glass); border: 1px solid var(--line); border-radius: 16px; color: var(--accent); box-shadow: var(--glow); }
+.ph-app:active .ph-ico { transform: scale(0.93); background: var(--panel); }
+.ph-name { font-size: 11px; line-height: 1.15; text-align: center; max-width: 76px; overflow-wrap: anywhere; }
+.ph-dock { display: flex; justify-content: space-around; padding: 8px 6px; background: var(--glass); border: 1px solid var(--line); border-radius: 22px; }
+.ph-nav {
+  position: absolute; z-index: 500; left: 0; right: 0; bottom: 0; height: calc(var(--nav) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom); display: flex; justify-content: space-around; align-items: center;
+  background: var(--glass-strong); border-top: 1px solid var(--line);
+}
+.ph-nav button { min-width: 72px; min-height: 48px; background: none; border: 0; color: var(--accent); display: grid; place-items: center; }
+.ph-nav button:active, .ph-nav button[aria-pressed='true'] { background: var(--panel); }
+.ph-overlay { position: absolute; z-index: 450; inset: var(--sb) 0 var(--nav) 0; background: rgba(0, 0, 0, 0.5); }
+.ph-overlay .notif-center { position: absolute; left: 0; right: 0; top: 0; width: auto; max-height: 100%; bottom: auto; border-radius: 0 0 14px 14px; }
+.ph-recents { position: absolute; z-index: 450; inset: var(--sb) 0 var(--nav) 0; background: var(--glass-strong); padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; align-items: center; }
+.ph-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+.ph-card { position: relative; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; }
+.ph-card.cur { border-color: var(--accent); box-shadow: var(--glow); }
+.ph-card-open { width: 100%; min-height: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: none; border: 0; color: var(--text); padding: 12px; }
+.ph-card-x { position: absolute; top: 2px; right: 2px; width: 40px; height: 40px; background: none; border: 0; color: var(--text); font-size: 22px; }
+
+/* Windows become full-screen apps */
+:root[data-phone='true'] .windows-layer { position: absolute; inset: 0; pointer-events: none; z-index: 300; }
+:root[data-phone='true'] .win { pointer-events: auto; }
+:root[data-phone='true'] .win:not(.active), :root[data-phone='true'] .win.min { display: none !important; }
+:root[data-phone='true'] .win.active {
+  position: fixed !important; left: 0 !important; top: calc(var(--sb, 30px) + env(safe-area-inset-top, 0px)) !important; width: 100vw !important;
+  height: calc(100dvh - 30px - 56px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  border-radius: 0; border-left: 0; border-right: 0; transform: none !important; animation: none; backdrop-filter: none; box-shadow: none;
+}
+:root[data-phone='true'] .win .titlebar { pointer-events: none; min-height: 40px; }
+:root[data-phone='true'] .win .wbtns { pointer-events: auto; }
+:root[data-phone='true'] .win .wbtn:not(.close) { display: none; }
+:root[data-phone='true'] .win .wbtn.close { width: 44px; height: 40px; }
+:root[data-phone='true'] .win .rz { display: none; }
+:root[data-phone='true'] .win-body { overflow: auto; -webkit-overflow-scrolling: touch; }
+/* Comfortable touch targets inside apps */
+:root[data-phone='true'] .win .btn, :root[data-phone='true'] .win button, :root[data-phone='true'] .win [role='tab'] { min-height: 40px; }
+:root[data-phone='true'] .toasts { top: auto; right: 8px; left: 8px; width: auto; bottom: calc(64px + env(safe-area-inset-bottom)); flex-direction: column-reverse; }
+:root[data-phone='true'] .toast { padding: 6px 10px; font-size: 12px; }
+@media (max-width: 380px) { .ph-grid { grid-template-columns: repeat(3, 1fr); } }

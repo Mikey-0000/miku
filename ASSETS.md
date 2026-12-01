@@ -1,9 +1,9 @@
 # Asset manifest
 
-Nothing is downloaded at runtime; the app makes no external network requests.
+Nothing is downloaded at runtime. The only external request is the optional, off-by-default lock-screen weather (open-meteo, coarse location, only after you allow it).
 
 ## Miku collection (`public/miku/`)
-Ten illustrations supplied by the repository owner (@Mikey0000), originals are kept in `assets-src/miku-originals/` (not deployed). The deployed files in `public/miku/` are 2× Lanczos upscales with light unsharp-masking (JPEG q92) — this makes them look cleaner but does not add real detail. Replace them with genuinely high-resolution art for true HD. Original sizes:
+Ten illustrations supplied by the repository owner (@Mikey0000), originals are kept in `assets-src/miku-originals/` (not deployed). The deployed files in `public/miku/` are 2× Lanczos upscales with light unsharp-masking (JPEG q92, plus WebP q90 served to browsers that support it, JPEG kept as the fallback; 480px thumbnails for the gallery) — this makes them look cleaner but does not add real detail. Replace them with genuinely high-resolution art for true HD. Original sizes:
 
 | File | Size |
 |---|---|

@@ -206,6 +206,13 @@ export function Settings({ props }: AppProps) {
 
         {tab === 'system' && (
           <section>
+            <h3>Phone layout <span className="jp dim">スマホ</span></h3>
+            <p className="dim">A launcher with full-screen apps and Back / Home / Recents buttons. “Auto” switches on for narrow or touch screens.</p>
+            <div className="st-row" role="radiogroup" aria-label="Phone layout">
+              {(['auto', 'on', 'off'] as const).map((m) => (
+                <button key={m} className={'btn' + (s.phoneMode === m ? ' primary' : '')} role="radio" aria-checked={s.phoneMode === m} data-phone-mode={m} onClick={() => set('phoneMode', m)}>{m.toUpperCase()}</button>
+              ))}
+            </div>
             <h3>Install as an app <span className="jp dim">インストール</span></h3>
             <p className="dim">MIKU OS works offline once loaded. Installing gives it its own window and icon.</p>
             <div className="st-row">

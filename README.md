@@ -5,27 +5,17 @@ A browser-based **Virtual Diva operating system** inspired by Hatsune Miku and t
 > Developer credit: **@Mikey0000**
 
 ## Highlights
-- **Boot → Lock → Desktop → Shutdown/Reboot** with real diagnostics (browser values), skippable.
-- **Window manager**: drag, resize, minimise, maximise, close, focus/stacking, taskbar, start menu, context menus, notifications, Alt-based shortcuts (`Alt` + `/` lists them).
-- **10 apps**: Player (import audio, Web Audio visualiser, ID3 cover art), Assistant, Terminal, Explorer (virtual FS in IndexedDB), Archive (sourced facts), Gallery, Arcade (4-key rhythm game), Settings, Notepad, Monitor (graphs labelled SIMULATED).
-- **4 themes** (Classic, Sakura, Snow, Corrupted), 10 wallpapers, cursor styles, high contrast, reduced motion.
-- **Secrets** that stay inside the virtual OS: `help`, `neofetch`, `39`, `leek`, `concert`, `resonance`, `reboot`, `miku --secret` (find the four hidden files first).
-- Responsive: windows go full-screen at ≤720px, touch pads in Arcade.
-- Persistence via localStorage + IndexedDB.
-
-## Interactive art
-
-- **Wallpaper slideshow** with crossfade (interval in Settings), parallax that follows the pointer, and click sparkles.
-- **Gallery**: zoom/pan, favourites, tags, and a fullscreen slideshow with music.
-- **Audio-reactive desktop**: wallpaper, window borders, taskbar and the lock-screen card pulse with the Player. A mini player lives in the taskbar.
-- **Karaoke** tab in the Player: demo lyrics, or import a `.lrc` file for your own tracks.
-- **Arcade**: illustration backgrounds (toggle in the menu), combo milestone effects at 10/25/50/100/200/300, and a local top-10 leaderboard per track and difficulty.
-- **Widgets** (draggable clock, mood, sticky notes, visualiser), **drag and drop** (image → wallpaper, audio → play), **window snapping**, **task view** and **4 virtual desktops**, each with its own wallpaper.
-- **Assistant** understands natural commands such as "play something upbeat" or "snap left", reacts to what you do, and chats when idle.
-- **Achievements** app: 17 goals, some of which unlock wallpapers.
-- **Easter eggs**: Concert Mode (`stage` in the terminal, Alt+C, or the desktop menu) and a Sanku Time event at 3:39.
-
-Shortcuts: Alt+←/→ snap, Alt+1–4 switch desktop, Alt+Shift+1–4 move window, Alt+V task view, Alt+C concert mode.
+- **Boot → Lock → Desktop → Shutdown/Reboot** with real diagnostics (browser values), skippable. Lock-screen widgets: now playing, up next, optional weather.
+- **Window manager**: drag, resize, minimise, maximise, snapping, 4 virtual desktops, task view, taskbar, start menu, context menus.
+- **13 apps**: Player (visualiser, karaoke, mini player), Assistant, Terminal, My Files (trash, rename, drag between folders, preview pane), Archive, Gallery, Arcade (rhythm game + leaderboard), Art Puzzles (sliding / swap), Photo Studio (crop, filters, stickers, set as wallpaper), Achievements, Settings, Notepad, Monitor.
+- **Interactive art**: slideshow, parallax, audio-reactive wallpaper, day/night wallpaper that follows your clock, widgets, concert mode, a 3:39 event, and a Mini Miku who walks the taskbar and sits on window title bars.
+- **Notifications centre** with Do Not Disturb; **command palette** (`Ctrl/⌘ + K` or `Alt + K`) for apps, files, settings and Assistant commands.
+- **Themes**: 4 built-in plus a **theme builder** (auto-fixes contrast to WCAG AA, share themes as a short code).
+- **Phone mode**: a launcher home screen, one full-screen app at a time, Back / Home / Recents and a notification shade. Automatic on narrow or touch screens; force it in Settings → System.
+- **Installable and offline**: a web app manifest and service worker — install it from your browser and it works with no network. Art ships as WebP with a JPEG fallback.
+- **Accessibility**: full keyboard navigation, labelled controls on every app (checked by an automated audit), high-contrast mode, reduced motion, text scaling.
+- **Secrets** that stay inside the virtual OS (try `help`, `neofetch`, `39`, `leek`, `concert`).
+- Persistence via localStorage + IndexedDB; nothing leaves your device (weather is opt-in and uses a coarse location).
 
 ## Run
 ```bash
@@ -34,7 +24,7 @@ npm run dev        # build + serve with rebuild on change
 npm run build      # production build → dist/
 npm run check      # typecheck + unit tests + build
 npm test           # unit tests (node:test via tsx)
-npm run test:e2e   # headless-Chrome smoke test (needs a build; set CHROME_PATH if Chrome is not at /usr/bin/google-chrome)
+npm run test:e2e   # headless-Chrome end-to-end suites (features, PWA/offline, accessibility audit, phone mode) (needs a build; set CHROME_PATH if Chrome is not at /usr/bin/google-chrome)
 ```
 
 ## Deploy
@@ -47,7 +37,7 @@ src/
   config/      credits, constants
   data/        catalog (themes, wallpapers, discoveries), initial FS, apps, archive, dialogue
   store/       Zustand-style stores (system, windows, fs, player, menu, companion) + pure windowLogic
-  services/    audio engine, synth, sfx, rhythm engine, terminal, vfs, id3, idb, storage, motion
+  services/    audio engine, synth, sfx, rhythm engine, terminal, vfs, id3, idb, storage, motion, pwa, phone/theme/puzzle/photo/notification logic
   components/  Window, desktop shell (boot, taskbar, start menu, toasts, overlays, companion)
   apps/        one folder per app
   styles/      tokens, base, system, desktop, windows, apps, effects

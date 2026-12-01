@@ -190,7 +190,7 @@ await mp.click('[data-screen=poweroff]');
 await mp.keyboard.press('Space');
 await mp.waitForSelector('[data-screen=lock]');
 await mp.keyboard.press('Enter');
-await mp.waitForSelector('[data-testid=desktop]');
+await mp.waitForSelector('[data-testid=phone-shell]'); // narrow touch screens get the phone launcher
 await mp.tap('[data-icon=terminal]');
 await mp.waitForSelector('.win[data-app=terminal]');
 await mp.waitForTimeout(500);

@@ -10,6 +10,8 @@ import { useAchievements } from '@/hooks/useAchievements';
 import { useSankuTime } from '@/hooks/useSankuTime';
 import { StageMode } from '@/components/desktop/StageMode';
 import { Boot, LockScreen, PowerOn, Shutdown } from '@/components/desktop/BootFlow';
+import { PhoneShell } from '@/components/desktop/PhoneShell';
+import { useIsPhone } from '@/hooks/usePhone';
 import { Desktop } from '@/components/desktop/Desktop';
 import { Taskbar, NotificationCenter } from '@/components/desktop/Taskbar';
 import { CommandPalette } from '@/components/desktop/CommandPalette';
@@ -27,8 +29,12 @@ export function App() {
   const crt = useSystem((s) => s.settings.crt);
   const shortcuts = useSystem((s) => s.showShortcuts);
   const [notifOpen, setNotifOpen] = useState(false);
+  const phone = useIsPhone();
 
   useSystemEffects();
+  useEffect(() => {
+    document.documentElement.dataset.phone = String(phone);
+  }, [phone]);
   useShortcuts(phase === 'desktop');
   useReactive();
   useAchievements(phase === 'desktop');
@@ -56,7 +62,8 @@ export function App() {
       {phase === 'boot' && <Boot />}
       {phase === 'lock' && <LockScreen />}
       {phase === 'shutdown' && <Shutdown />}
-      {phase === 'desktop' && (
+      {phase === 'desktop' && phone && <PhoneShell />}
+      {phase === 'desktop' && !phone && (
         <>
           <Desktop />
           <TaskView />

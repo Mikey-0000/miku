@@ -45,6 +45,7 @@ export function buildEntries(): PaletteEntry[] {
   out.push({ id: 'wp:slideshow', label: 'Wallpaper: Miku Slideshow', group: 'Setting', keywords: 'background desktop images', run: () => setWallpaperHere('slideshow') });
 
   const run = (label: string, group: PaletteEntry['group'], kw: string, fn: () => void) => out.push({ id: `cmd:${label}`, label, group, keywords: kw, run: fn });
+  run(s.phoneMode === 'on' ? 'Switch to the desktop layout' : 'Switch to the phone layout', 'Setting', 'phone mobile launcher touch layout', () => sys.setSetting('phoneMode', s.phoneMode === 'on' ? 'off' : 'on'));
   run('Concert Mode', 'Setting', 'stage full screen beat easter egg', () => sys.setStage(true));
   run('Lock screen', 'Setting', 'sign out', () => sys.setPhase('lock'));
   run('Task view', 'Window', 'overview desktops', () => sys.setTaskView(true));
