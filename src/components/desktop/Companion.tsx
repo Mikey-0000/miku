@@ -114,7 +114,7 @@ export function useCompanionReactions() {
       return;
     }
     lastTheme.current = theme;
-    say(THEME_LINES[theme]);
+    say(THEME_LINES[theme] ?? THEME_LINES.classic);
   }, [theme, enabled, say]);
 }
 

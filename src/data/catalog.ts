@@ -1,5 +1,5 @@
 // Static catalogues: themes, wallpapers, unlockables and narrative discoveries.
-export type ThemeId = 'classic' | 'sakura' | 'snow' | 'corrupted';
+export type ThemeId = 'classic' | 'sakura' | 'snow' | 'corrupted' | 'custom';
 
 export interface ThemeDef {
   id: ThemeId;

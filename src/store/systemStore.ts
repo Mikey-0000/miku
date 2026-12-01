@@ -2,6 +2,8 @@ import { create } from './createStore';
 import { loadJSON, saveJSON, removeKey } from '@/services/storage';
 import { DISCOVERIES, THEMES, WALLPAPERS, type CursorId, type ThemeId } from '@/data/catalog';
 import { uid } from '@/services/util';
+import { addNotif, dismissNotif, markAllRead, shouldToast } from '@/services/notifLogic';
+import { DEFAULT_CUSTOM, type CustomTheme } from '@/services/themeLogic';
 
 export type Phase = 'poweroff' | 'boot' | 'lock' | 'desktop' | 'shutdown';
 export type MotionPref = 'system' | 'reduced' | 'full';
@@ -24,6 +26,9 @@ export interface Settings {
   parallax: boolean;
   sparkles: boolean; // click-to-react particles
   reactive: boolean; // audio-reactive desktop
+  dnd: boolean; // Do Not Disturb: no pop-up toasts or sounds, notifications still collect in the centre
+  customTheme: CustomTheme;
+  themeLibrary: CustomTheme[];
   username: string;
   passHash: string;
 }
@@ -42,6 +47,7 @@ export interface Toast {
   body?: string;
   kind: 'info' | 'success' | 'warn' | 'secret';
   ts: number;
+  read?: boolean;
 }
 
 const KEY = 'miku-os:v1';
@@ -64,6 +70,9 @@ export const DEFAULT_SETTINGS: Settings = {
   parallax: true,
   sparkles: true,
   reactive: true,
+  dnd: false,
+  customTheme: DEFAULT_CUSTOM,
+  themeLibrary: [],
   username: 'guest',
   passHash: '',
 };
@@ -89,6 +98,7 @@ interface SystemState extends Persisted {
   startOpen: boolean;
   showShortcuts: boolean;
   taskView: boolean;
+  palette: boolean;
   overlay: null | 'concert' | 'resonance' | 'leek' | 'glitch' | 'sanku';
   stage: boolean; // Concert Mode (full-screen art + beat takeover)
   setPhase: (p: Phase) => void;
@@ -97,6 +107,9 @@ interface SystemState extends Persisted {
   notify: (title: string, body?: string, kind?: Toast['kind']) => void;
   dismissToast: (id: string) => void;
   clearHistory: () => void;
+  markRead: () => void;
+  dismissHistory: (id: string) => void;
+  setPalette: (open: boolean) => void;
   unlock: (id: string, silent?: boolean) => boolean;
   isUnlocked: (id: string) => boolean;
   discover: (id: string) => boolean;
@@ -129,6 +142,7 @@ export const useSystem = create<SystemState>()((set, get) => ({
   showShortcuts: false,
   taskView: false,
   overlay: null,
+  palette: false,
   stage: false,
 
   setPhase: (phase) => set({ phase, startOpen: false }),
@@ -150,11 +164,16 @@ export const useSystem = create<SystemState>()((set, get) => ({
 
   notify: (title, body, kind = 'info') => {
     const t: Toast = { id: uid('n'), title, body, kind, ts: Date.now() };
-    set((s) => ({ toasts: [...s.toasts, t].slice(-4), history: [t, ...s.history].slice(0, 40) }));
+    set((s) => ({ history: addNotif(s.history, t) }));
+    if (!shouldToast(get().settings.dnd)) return;
+    set((s) => ({ toasts: [...s.toasts, t].slice(-4) }));
     setTimeout(() => get().dismissToast(t.id), kind === 'secret' ? 7000 : 4800);
   },
   dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   clearHistory: () => set({ history: [] }),
+  markRead: () => set((s) => ({ history: markAllRead(s.history) })),
+  dismissHistory: (id) => set((s) => ({ history: dismissNotif(s.history, id) })),
+  setPalette: (palette) => set({ palette, startOpen: false }),
 
   unlock: (id, silent) => {
     if (get().unlocked.includes(id)) return false;

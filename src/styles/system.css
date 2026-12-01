@@ -585,3 +585,30 @@ kbd {
     justify-content: center;
   }
 }
+
+/* Notification centre: DND, grouping, dismiss */
+.notif-center h3 .nc-actions { display: flex; gap: 6px; }
+.notif-center .nc-note { font-size: 0.8em; padding: 2px 4px 6px; }
+.notif-center .nc-day { margin: 8px 0 2px; font-size: 0.7em; letter-spacing: 0.16em; color: var(--dim); text-transform: uppercase; }
+.notif-center .item { position: relative; padding-right: 22px; }
+.notif-center .item.k-secret { border-left: 2px solid var(--accent2); padding-left: 8px; }
+.notif-center .item.k-warn { border-left: 2px solid var(--danger); padding-left: 8px; }
+.notif-center .nc-x { position: absolute; top: 4px; right: 2px; background: none; border: 0; color: var(--dim); cursor: pointer; font-size: 1.1em; line-height: 1; }
+.notif-center .nc-x:hover, .notif-center .nc-x:focus-visible { color: var(--accent2); }
+.tray .bell.dnd { color: var(--dim); }
+.tray .bell b.moon { background: none; color: var(--accent2); font-size: 0.85em; top: -2px; right: -2px; padding: 0; }
+
+/* Command palette */
+.palette-scrim { position: fixed; inset: 0; z-index: 9800; background: rgba(2, 8, 10, 0.55); display: flex; justify-content: center; align-items: flex-start; padding-top: 14vh; backdrop-filter: blur(3px); }
+.palette { width: min(620px, calc(100vw - 24px)); background: var(--glass-strong); border: 1px solid var(--line); box-shadow: var(--glow); }
+.palette .input { width: 100%; box-sizing: border-box; padding: 12px 14px; font-size: 1.05em; border: 0; border-bottom: 1px solid var(--line-soft); background: transparent; }
+.palette ul { list-style: none; margin: 0; padding: 4px 0; max-height: 50vh; overflow: auto; }
+.palette li { display: flex; gap: 10px; align-items: baseline; padding: 7px 14px; cursor: pointer; }
+.palette li.on { background: rgba(var(--accent-rgb), 0.22); box-shadow: inset 2px 0 var(--accent); }
+.palette .pal-g { font-size: 0.68em; letter-spacing: 0.12em; text-transform: uppercase; min-width: 62px; color: var(--accent); }
+.palette .pal-g.g-Assistant { color: var(--accent2); }
+.palette .pal-g.g-File { color: var(--dim); }
+.palette .pal-l { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette small { font-size: 0.75em; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette .pal-empty { cursor: default; }
+.palette footer { padding: 6px 14px; font-size: 0.72em; border-top: 1px solid var(--line-soft); }

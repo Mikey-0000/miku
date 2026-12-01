@@ -12,6 +12,7 @@ import { StageMode } from '@/components/desktop/StageMode';
 import { Boot, LockScreen, PowerOn, Shutdown } from '@/components/desktop/BootFlow';
 import { Desktop } from '@/components/desktop/Desktop';
 import { Taskbar, NotificationCenter } from '@/components/desktop/Taskbar';
+import { CommandPalette } from '@/components/desktop/CommandPalette';
 import { StartMenu } from '@/components/desktop/StartMenu';
 import { ContextMenu } from '@/components/desktop/ContextMenu';
 import { TaskView } from '@/components/desktop/TaskView';
@@ -65,6 +66,7 @@ export function App() {
         </>
       )}
       {shortcuts && phase === 'desktop' && <ShortcutsSheet />}
+      {phase === 'desktop' && <CommandPalette />}
       <StageMode />
       <Toasts />
       <ContextMenu />

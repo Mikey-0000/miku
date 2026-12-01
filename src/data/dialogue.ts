@@ -33,6 +33,7 @@ export const THEME_LINES: Record<string, Line> = {
   sakura: l('Sakura season! Mind the petals.', 'happy'),
   snow: l('Brr… but it looks so clean.', 'surprised'),
   corrupted: l('W-what happened to the colours?!', 'glitch'),
+  custom: l('Ooh, your own colours. Very you.', 'wink'),
 };
 
 export const IDLE: Line[] = [

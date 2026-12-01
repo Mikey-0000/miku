@@ -10,6 +10,7 @@ import { listImages } from '@/services/images';
 import { playSfx } from '@/services/sfx';
 import { sha256, cls } from '@/services/util';
 import { useFs } from '@/store/fsStore';
+import { ThemeBuilder } from './ThemeBuilder';
 import { idbClearAll } from '@/services/idb';
 import { DEV_CREDIT, OS_BUILD, OS_CODENAME, OS_NAME, OS_VERSION } from '@/config/credits';
 import type { StoredImage } from '@/components/desktop/Wallpaper';
@@ -78,6 +79,7 @@ export function Settings({ props }: AppProps) {
                 </button>
               ))}
             </div>
+            <ThemeBuilder />
             <h3>Cursor</h3>
             <div className="st-row">
               {CURSORS.map((c) => (

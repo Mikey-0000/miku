@@ -21,6 +21,7 @@ export const SHORTCUTS: Array<{ keys: string; desc: string }> = [
   { keys: 'Alt + C', desc: 'Concert Mode (full-screen art + beat)' },
   { keys: 'Alt + V', desc: 'Task view (overview of windows and desktops)' },
   { keys: 'Alt + L', desc: 'Lock the screen' },
+  { keys: 'Ctrl/⌘ + K  or  Alt + K', desc: 'Command palette (apps, files, settings, Assistant)' },
   { keys: 'Alt + /', desc: 'Show this shortcut sheet' },
   { keys: 'Esc', desc: 'Close menus and the Start menu' },
 ];
@@ -31,7 +32,13 @@ export function useShortcuts(enabled: boolean) {
     const onKey = (e: KeyboardEvent) => {
       const sys = useSystem.getState();
       const wins = useWindows.getState();
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === 'KeyK') {
+        e.preventDefault();
+        sys.setPalette(!sys.palette);
+        return;
+      }
       if (e.key === 'Escape') {
+        if (sys.palette) return; // the palette handles its own Esc
         if (sys.showShortcuts) sys.setShowShortcuts(false);
         else if (sys.startOpen) sys.setStartOpen(false);
         return;
@@ -62,6 +69,7 @@ export function useShortcuts(enabled: boolean) {
           else wins.switchDesk(d);
           break;
         }
+        case 'KeyK': sys.setPalette(!sys.palette); break;
         case 'Slash': sys.setShowShortcuts(!sys.showShortcuts); break;
         default: handled = false;
       }

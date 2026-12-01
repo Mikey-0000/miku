@@ -9,6 +9,7 @@ import { fmtClock, fmtDate, useClock } from '@/hooks/useClock';
 import { cls } from '@/services/util';
 import { openMenu } from './ContextMenu';
 import { playSfx } from '@/services/sfx';
+import { groupByDay, unreadCount } from '@/services/notifLogic';
 
 function useOnline() {
   const [on, setOn] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
@@ -32,7 +33,8 @@ export function Taskbar({ notifOpen, setNotifOpen }: { notifOpen: boolean; setNo
   const activeId = useWindows((s) => s.activeId);
   const { taskbarToggle, close, minimize, minimizeAll } = useWindows.getState();
   const startOpen = useSystem((s) => s.startOpen);
-  const history = useSystem((s) => s.history.length);
+  const unread = useSystem((s) => unreadCount(s.history));
+  const dnd = useSystem((s) => s.settings.dnd);
   const now = useClock();
   const online = useOnline();
 
@@ -95,9 +97,9 @@ export function Taskbar({ notifOpen, setNotifOpen }: { notifOpen: boolean; setNo
         <span className={cls('online', !online && 'off')} title="Reflects your browser's network state. MIKU OS itself needs no network.">
           <i /> <span>{online ? 'ONLINE' : 'OFFLINE'}</span>
         </span>
-        <button className="bell" aria-label={`Notifications (${history})`} aria-expanded={notifOpen} onClick={() => setNotifOpen(!notifOpen)}>
-          <Icon name="bell" size={18} />
-          {history > 0 && <b>{history}</b>}
+        <button className={cls('bell', dnd && 'dnd')} aria-label={`Notifications (${unread} unread${dnd ? ', Do Not Disturb on' : ''})`} aria-expanded={notifOpen} onClick={() => setNotifOpen(!notifOpen)} data-testid="bell">
+          <Icon name="bell" size={16} />
+          {dnd ? <b className="moon" aria-hidden="true">☾</b> : unread > 0 && <b>{unread}</b>}
         </button>
         <button className="clock" title={now.toString()} onClick={() => setNotifOpen(!notifOpen)} aria-label={`Clock ${fmtClock(now)}`}>
           {fmtClock(now)}
@@ -111,7 +113,14 @@ export function Taskbar({ notifOpen, setNotifOpen }: { notifOpen: boolean; setNo
 
 export function NotificationCenter({ onClose }: { onClose: () => void }) {
   const history = useSystem((s) => s.history);
+  const dnd = useSystem((s) => s.settings.dnd);
   const clear = useSystem((s) => s.clearHistory);
+  const dismiss = useSystem((s) => s.dismissHistory);
+  const markRead = useSystem((s) => s.markRead);
+  const groups = groupByDay(history);
+  useEffect(() => {
+    markRead();
+  }, [markRead, history.length]);
   useEffect(() => {
     const away = (e: PointerEvent) => {
       const t = e.target as HTMLElement;
@@ -121,17 +130,29 @@ export function NotificationCenter({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener('pointerdown', away);
   }, [onClose]);
   return (
-    <aside className="notif-center" aria-label="Notification centre">
+    <aside className="notif-center" aria-label="Notification centre" data-testid="notif-center">
       <h3>
         NOTIFICATIONS 通知
-        <button className="btn small" onClick={clear} disabled={history.length === 0}>CLEAR</button>
+        <span className="nc-actions">
+          <button className={cls('btn small', dnd && 'on')} aria-pressed={dnd} onClick={() => useSystem.getState().setSetting('dnd', !dnd)} data-testid="dnd-toggle" title="Do Not Disturb mutes pop-ups and sounds">
+            ☾ DND {dnd ? 'ON' : 'OFF'}
+          </button>
+          <button className="btn small" onClick={clear} disabled={history.length === 0}>CLEAR</button>
+        </span>
       </h3>
+      {dnd && <div className="dim nc-note">Do Not Disturb is on — new notifications arrive silently.</div>}
       {history.length === 0 && <div className="dim" style={{ padding: 8 }}>Nothing new.</div>}
-      {history.map((n) => (
-        <div className="item" key={n.id}>
-          <b>{n.title}</b> <small>{new Date(n.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
-          {n.body && <div className="dim">{n.body}</div>}
-        </div>
+      {groups.map((g) => (
+        <section key={g.label} aria-label={g.label}>
+          <h4 className="nc-day">{g.label}</h4>
+          {g.items.map((n) => (
+            <div className={`item k-${n.kind}`} key={n.id} data-testid="notif-item">
+              <button className="nc-x" aria-label={`Dismiss ${n.title}`} onClick={() => dismiss(n.id)}>×</button>
+              <b>{n.title}</b> <small>{new Date(n.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
+              {n.body && <div className="dim">{n.body}</div>}
+            </div>
+          ))}
+        </section>
       ))}
     </aside>
   );

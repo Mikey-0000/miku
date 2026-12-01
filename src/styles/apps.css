@@ -274,3 +274,17 @@ input[type='range'] { accent-color: var(--accent); }
 .ach-reward { font-size: 0.75em; color: var(--accent2); font-style: normal; }
 
 .as-chips { display: flex; gap: 4px; flex-wrap: wrap; }
+
+/* Theme builder */
+.tb { border-top: 1px solid var(--line-soft); margin-top: 12px; }
+.tb-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 8px 0; }
+.tb-row label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8em; }
+.tb-col input[type='color'] { width: 56px; height: 34px; padding: 0; border: 1px solid var(--line); background: none; cursor: pointer; }
+.tb-name { flex: 1; min-width: 140px; }
+.tb-contrast.warn { color: var(--danger); }
+.tb-lib { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; }
+.tb-lib li { display: flex; gap: 8px; align-items: center; }
+.tb-lib b { flex: 1; font-weight: 500; }
+.tb-share { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; font-size: 0.8em; }
+.tb-share .st-row { align-items: stretch; }
+.tb-share .input { flex: 1; min-width: 0; }
