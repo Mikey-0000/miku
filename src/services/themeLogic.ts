@@ -12,7 +12,9 @@ export const isHex = (s: string): boolean => /^#[0-9a-f]{6}$/i.test(s);
 
 export type RGB = [number, number, number];
 export function hexToRgb(hex: string): RGB {
-  const n = parseInt(hex.slice(1), 16);
+  let h = hex.replace('#', '');
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  const n = parseInt(h, 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 export const rgbToHex = ([r, g, b]: RGB): string =>

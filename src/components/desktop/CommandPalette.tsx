@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent } from 'react';
 import { useSystem } from '@/store/systemStore';
 import { usePlayer } from '@/store/playerStore';
 import { rankEntries, type PaletteEntry } from '@/services/palette';
@@ -24,12 +24,13 @@ export function CommandPalette() {
     return a ? [a, ...ranked].slice(0, 9) : ranked;
   }, [q, all]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     setQ('');
     setSel(0);
     prevFocus.current = document.activeElement as HTMLElement | null;
-    requestAnimationFrame(() => input.current?.focus());
+    input.current?.focus(); // immediately, so fast typing is not lost…
+    requestAnimationFrame(() => input.current?.focus()); // …and again once layout settles
     return () => prevFocus.current?.focus?.();
   }, [open]);
   useEffect(() => setSel(0), [q]);
