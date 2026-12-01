@@ -90,6 +90,8 @@ const P: Record<string, ReactNode> = {
       <circle cx="12" cy="12" r="3" />
     </>
   ),
+  puzzle: <path d="M5 8h4V6a2 2 0 114 0v2h4v4h-2a2 2 0 100 4h2v4H5v-4h2a2 2 0 100-4H5z" />,
+  brush: <path d="M4 20c3 0 4-1 4-3a3 3 0 013-3l8-9-3-3-9 8a3 3 0 00-3 3c0 2-1 5 0 7zM14 6l4 4" />,
   star: <path d="M12 3l2.8 6 6.2.7-4.6 4.2 1.3 6.1L12 17l-5.7 3 1.3-6.1L3 9.7 9.2 9z" />,
   check: <path d="M4 12l5 5L20 6" />,
   download: <path d="M12 4v12M6 11l6 6 6-6M4 20h16" />,

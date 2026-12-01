@@ -12,6 +12,9 @@ export interface AchStats {
   sanku: boolean;
   commands: number;
   drops: number;
+  puzzles: number;
+  bigPuzzle: boolean;
+  edits: number;
 }
 
 /** Values derived from other stores (kept out of AchStats because they are not owned here). */
@@ -26,7 +29,7 @@ export interface AchSnapshot extends AchExternal {
   stats: AchStats;
 }
 
-export const EMPTY_STATS: AchStats = { boots: 0, appsOpened: [], tracksPlayed: [], snaps: 0, desks: [], sparkles: 0, karaoke: false, slideshow: false, stage: false, sanku: false, commands: 0, drops: 0 };
+export const EMPTY_STATS: AchStats = { boots: 0, appsOpened: [], tracksPlayed: [], snaps: 0, desks: [], sparkles: 0, karaoke: false, slideshow: false, stage: false, sanku: false, commands: 0, drops: 0, puzzles: 0, bigPuzzle: false, edits: 0 };
 export const EMPTY_EXTERNAL: AchExternal = { discoveries: 0, sRanks: 0, favs: 0, widgets: 0 };
 
 /** The ten core apps (the Achievements app itself is not counted). */
@@ -60,6 +63,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'sparkle-fan', title: 'Sparkle Fan', jp: 'キラキラ', desc: 'Click the wallpaper or an image 25 times.', progress: (s) => count(s.stats.sparkles, 25), done: (s) => s.stats.sparkles >= 25 },
   { id: 'dropper', title: 'Drag & Drop', jp: 'ドロップ', desc: 'Drop an image or audio file onto the desktop.', done: (s) => s.stats.drops >= 1 },
   { id: 'chatterbox', title: 'Chatterbox', jp: 'おしゃべり', desc: 'Give the Assistant 5 commands (e.g. "play something upbeat").', progress: (s) => count(s.stats.commands, 5), done: (s) => s.stats.commands >= 5 },
+  { id: 'puzzler', title: 'Puzzler', jp: 'パズル', desc: 'Solve an Art Puzzle.', done: (s) => s.stats.puzzles >= 1 },
+  { id: 'puzzle-pro', title: 'Puzzle Pro', jp: '達人', desc: 'Solve a 5×5 puzzle.', done: (s) => s.stats.bigPuzzle },
+  { id: 'photographer', title: 'Photographer', jp: 'フォトグラファー', desc: 'Save or export an edit from Photo Studio.', done: (s) => s.stats.edits >= 1 },
   { id: 'secret-hunter', title: 'Secret Hunter', jp: '秘密探し', desc: 'Find all 4 hidden files.', progress: (s) => count(s.discoveries, 4), done: (s) => s.discoveries >= 4 },
   { id: 's-rank', title: 'S Rank', jp: 'Sランク', desc: 'Earn an S rank in the Arcade.', reward: 'gold', done: (s) => s.sRanks >= 1 },
   { id: 'stage-fright', title: 'Stage Fright', jp: 'ステージ', desc: 'Enter Concert Mode.', reward: 'concert', done: (s) => s.stats.stage },

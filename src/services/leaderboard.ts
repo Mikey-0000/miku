@@ -8,6 +8,9 @@ export interface BoardEntry {
   accuracy: number;
   combo: number;
   at: number;
+  /** Puzzle runs only. */
+  moves?: number;
+  secs?: number;
 }
 
 export type Board = Record<string, BoardEntry[]>;
