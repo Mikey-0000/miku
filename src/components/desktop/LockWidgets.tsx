@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
 import { usePlayer } from '@/store/playerStore';
+import { loadLyrics } from '@/services/lyrics';
+import { activeLine, type LrcLine } from '@/services/lrc';
 import { useSystem } from '@/store/systemStore';
 import { useWeather } from '@/hooks/useWeather';
 import { fmtTemp, upNext } from '@/services/weatherLogic';
@@ -11,9 +14,19 @@ export function LockWidgets() {
   const tracks = usePlayer((s) => s.tracks);
   const currentId = usePlayer((s) => s.currentId);
   const playing = usePlayer((s) => s.playing);
+  const time = usePlayer((s) => s.time);
   const { state, weather } = useWeather(on && wantWeather);
-  if (!on) return null;
   const cur = tracks.find((t) => t.id === currentId) ?? tracks[0];
+  const [lines, setLines] = useState<LrcLine[]>([]);
+  useEffect(() => {
+    let alive = true;
+    setLines([]);
+    if (cur?.id) void loadLyrics(cur.id).then((l) => alive && setLines(l?.lines ?? []));
+    return () => { alive = false; };
+  }, [cur?.id]);
+  if (!on) return null;
+  const li = playing ? activeLine(lines, time) : -1;
+  const lyric = li >= 0 ? lines[li].text : '';
   const nextId = upNext(usePlayer.getState().queueIds(), cur?.id ?? '');
   const next = tracks.find((t) => t.id === nextId);
   const pl = usePlayer.getState();
@@ -26,6 +39,7 @@ export function LockWidgets() {
             <small className="dim">{playing ? 'NOW PLAYING' : 'PAUSED'}</small>
             <b data-testid="lw-title">{cur.title}</b>
             <small className="dim">{cur.artist}{next ? ` · up next: ${next.title}` : ''}</small>
+            {lyric && <small className="lw-lyric" data-testid="lw-lyric" aria-live="off">♪ {lyric}</small>}
           </div>
           <div className="lw-ctl">
             <button className="mp-btn" aria-label={playing ? 'Pause' : 'Play'} onClick={() => void pl.toggle()} data-testid="lw-play"><Icon name={playing ? 'pause' : 'play'} size={16} /></button>

@@ -8,6 +8,7 @@ import { Visualizer } from './Visualizer';
 import { cls, fmtTime } from '@/services/util';
 import { useAch } from '@/store/achStore';
 import { loadLyrics, saveLrc, clearLrc } from '@/services/lyrics';
+import { LyricsSync } from './LyricsSync';
 import { activeLine, type LrcLine } from '@/services/lrc';
 
 export function Player(_: AppProps) {
@@ -17,6 +18,7 @@ export function Player(_: AppProps) {
   const [view, setView] = useState<'library' | 'playlists' | 'lyrics'>('library');
   const [lyr, setLyr] = useState<{ lines: LrcLine[]; source: 'imported' | 'demo' } | null>(null);
   const lrcRef = useRef<HTMLInputElement>(null);
+  const [editing, setEditing] = useState(false);
   const [plId, setPlId] = useState('');
   const [over, setOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -130,7 +132,9 @@ export function Player(_: AppProps) {
         )}
         {view === 'lyrics' && (
           <div className="pl-lyrics" data-testid="lyrics">
-            {lyr ? (
+            {editing && p.currentId ? (
+              <LyricsSync trackId={p.currentId} existing={lyr?.source === 'imported' ? lyr.lines : []} seed={lyr?.lines ?? []} onCancel={() => setEditing(false)} onDone={() => { setEditing(false); void loadLyrics(p.currentId).then(setLyr); }} />
+            ) : lyr ? (
               <>
                 <div className="kara" aria-live="polite">
                   {lyr.lines.map((l, i) => (
@@ -141,13 +145,15 @@ export function Player(_: AppProps) {
                   <span className="dim">{lyr.source === 'demo' ? 'Original demo lyrics, synced to the bar grid.' : 'Imported .lrc lyrics.'}</span>
                   <span className="grow" />
                   {lyr.source === 'imported' && <button className="btn small" onClick={() => void clearLrc(p.currentId).then(() => loadLyrics(p.currentId).then(setLyr))}>Remove</button>}
+                  <button className="btn small" onClick={() => setEditing(true)} data-testid="lyrics-edit">Edit / sync</button>
                   <button className="btn small primary" onClick={() => lrcRef.current?.click()}>Import .lrc</button>
                 </div>
               </>
             ) : (
               <div className="kara-empty">
                 <p className="dim">No synced lyrics for this track.</p>
-                <button className="btn primary" onClick={() => lrcRef.current?.click()} disabled={!p.currentId}>Import .lrc file</button>
+                <button className="btn primary" onClick={() => setEditing(true)} disabled={!p.currentId} data-testid="lyrics-edit">Write &amp; sync lyrics</button>
+                <button className="btn" onClick={() => lrcRef.current?.click()} disabled={!p.currentId}>Import .lrc file</button>
                 <p className="dim pl-note">LRC files contain lines like [00:12.50] your text. Lyrics stay on your device.</p>
               </div>
             )}

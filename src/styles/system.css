@@ -633,3 +633,4 @@ kbd {
 .tour-count { font-size: 11px; }
 .tour-actions { display: flex; gap: 8px; align-items: center; }
 @media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } }
+.lw-lyric { color: var(--accent2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
