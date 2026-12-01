@@ -5,6 +5,7 @@ import { idbGet } from '@/services/idb';
 import { prefersReducedMotion } from '@/services/motion';
 import { useSystem } from '@/store/systemStore';
 import { SlideshowWall } from './SlideshowWall';
+import { DayNightWall } from './DayNightWall';
 
 export interface StoredImage {
   id: string;
@@ -39,6 +40,7 @@ export function useWallpaperImage(id: string): string | null {
 
 export function Wallpaper({ id, className = 'wallpaper' }: { id: string; className?: string }) {
   if (id === 'slideshow') return <SlideshowWall className={className} />;
+  if (id === 'daynight') return <DayNightWall className={className} />;
   return <WallpaperInner id={id} className={className} />;
 }
 

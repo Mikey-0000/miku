@@ -26,6 +26,8 @@ export interface Settings {
   parallax: boolean;
   sparkles: boolean; // click-to-react particles
   reactive: boolean; // audio-reactive desktop
+  miniMiku: boolean; // pose-reactive mini companion on the taskbar and window title bars
+  dayPhase: 'auto' | 'dawn' | 'day' | 'dusk' | 'night'; // Day/Night wallpaper override
   lockWidgets: boolean; // now-playing / up-next cards on the lock screen
   lockWeather: boolean; // opt-in weather (browser location + open-meteo.com)
   dnd: boolean; // Do Not Disturb: no pop-up toasts or sounds, notifications still collect in the centre
@@ -72,6 +74,8 @@ export const DEFAULT_SETTINGS: Settings = {
   parallax: true,
   sparkles: true,
   reactive: true,
+  miniMiku: true,
+  dayPhase: 'auto',
   lockWidgets: true,
   lockWeather: false,
   dnd: false,

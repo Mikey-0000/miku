@@ -55,6 +55,9 @@ export function runIntent(intent: Intent): RunResult {
       sys.setTheme(intent.id as never);
       return { text: `${THEMES.find((t) => t.id === intent.id)?.name ?? intent.id} is on.`, mood: 'wink' };
     }
+    case 'daynight':
+      setWallpaperHere('daynight');
+      return { text: 'Day/Night wallpaper on — sunrise early, snowy night late. ☾', mood: 'happy' };
     case 'slideshow':
       setWallpaperHere('slideshow');
       return { text: 'Wallpaper slideshow started — change the interval in Settings → Wallpaper.', mood: 'happy' };

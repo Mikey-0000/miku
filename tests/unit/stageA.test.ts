@@ -91,3 +91,27 @@ test('up next wraps and needs two tracks', () => {
   assert.equal(upNext(['a'], 'a'), null);
   assert.equal(upNext(['a', 'b'], 'zzz'), 'a', 'unknown current starts from the top');
 });
+
+import { phaseAt, resolvePhase, msUntilNextPhase, photosFor, PHASES, PHASE_INFO } from '../../src/services/dayNight';
+import { MIKU_PHOTOS } from '../../src/services/art';
+
+test('day/night phases follow the hour', () => {
+  const at = (h: number, m = 0) => new Date(2026, 11, 1, h, m);
+  assert.deepEqual([0, 4, 5, 8, 9, 16, 17, 20, 21, 23].map((h) => phaseAt(at(h))), ['night', 'night', 'dawn', 'dawn', 'day', 'day', 'dusk', 'dusk', 'night', 'night']);
+  assert.equal(resolvePhase('auto', at(12)), 'day');
+  assert.equal(resolvePhase('dusk', at(12)), 'dusk');
+});
+
+test('time until the next phase boundary is exact and always positive', () => {
+  assert.equal(msUntilNextPhase(new Date(2026, 11, 1, 8, 30)), 30 * 60_000);
+  assert.equal(msUntilNextPhase(new Date(2026, 11, 1, 9, 0, 0)), 8 * 3_600_000, 'on the boundary → the next one');
+  assert.equal(msUntilNextPhase(new Date(2026, 11, 1, 22, 0)), 7 * 3_600_000, 'wraps past midnight to 05:00');
+  assert.equal(msUntilNextPhase(new Date(2026, 11, 1, 3, 15)), (1 * 60 + 45) * 60_000);
+});
+
+test('every phase has art, and night prefers the snowy picture', () => {
+  for (const p of PHASES) assert.ok(photosFor(p, MIKU_PHOTOS).length >= 1, p);
+  assert.ok(photosFor('night', MIKU_PHOTOS).some((x) => x.id === 'miku-08'));
+  assert.equal(photosFor('night', [{ tags: ['zzz'] }]).length, 1, 'falls back to everything');
+  assert.equal(PHASE_INFO.night.fx, 'snow');
+});

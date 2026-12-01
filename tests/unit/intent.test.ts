@@ -81,3 +81,10 @@ test('running intents changes the OS state and counts toward Chatterbox', () => 
   assert.equal(tryCommand('how are you today'), null);
   assert.equal(usePlayer.getState().tracks.length >= 3, true);
 });
+
+test('day/night wallpaper phrases', () => {
+  for (const phrase of ['use the day night wallpaper', 'set a sunrise background', 'day/night wallpaper please', 'snowy night wallpaper']) {
+    assert.deepEqual(parseIntent(phrase, []), { kind: 'daynight' }, phrase);
+  }
+  assert.notDeepEqual(parseIntent('play something calm', []), { kind: 'daynight' });
+});

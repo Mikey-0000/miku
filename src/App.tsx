@@ -13,6 +13,7 @@ import { Boot, LockScreen, PowerOn, Shutdown } from '@/components/desktop/BootFl
 import { Desktop } from '@/components/desktop/Desktop';
 import { Taskbar, NotificationCenter } from '@/components/desktop/Taskbar';
 import { CommandPalette } from '@/components/desktop/CommandPalette';
+import { MiniMiku } from '@/components/desktop/MiniMiku';
 import { StartMenu } from '@/components/desktop/StartMenu';
 import { ContextMenu } from '@/components/desktop/ContextMenu';
 import { TaskView } from '@/components/desktop/TaskView';
@@ -62,6 +63,7 @@ export function App() {
           <Taskbar notifOpen={notifOpen} setNotifOpen={setNotifOpen} />
           {startOpen && <StartMenu />}
           {notifOpen && <NotificationCenter onClose={() => setNotifOpen(false)} />}
+          <MiniMiku />
           <Overlays />
         </>
       )}

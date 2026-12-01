@@ -278,3 +278,22 @@
 @media (max-width: 720px) { .widgets { display: none; } }
 
 .drop-hint { position: absolute; inset: 12px; z-index: 5; display: grid; place-items: center; border: 2px dashed var(--accent); background: rgba(var(--accent-rgb), 0.14); color: var(--accent); font-weight: 700; letter-spacing: 0.2em; pointer-events: none; }
+
+/* Mini Miku: pose-reactive walker (see components/desktop/MiniMiku.tsx) */
+.mini-miku { position: fixed; left: 0; top: 0; width: 64px; height: 64px; z-index: 8200; pointer-events: none; will-change: transform; }
+.mini-miku[data-hidden] { display: none; }
+.mini-miku .mm-body { width: 100%; height: 100%; transform-origin: 50% 100%; }
+.mini-miku .sprite { width: 100%; height: 100%; filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.6)); animation: none; }
+.mini-miku[data-pose='walk'] .mm-body .sprite { animation: mm-walk 0.45s ease-in-out infinite; }
+.mini-miku[data-pose='dance'] .mm-body .sprite { animation: mm-dance 0.5s ease-in-out infinite; }
+.mini-miku[data-pose='startle'] .mm-body .sprite { animation: mm-jump 0.35s ease-out 2; }
+.mini-miku[data-pose='sit'] .mm-body .sprite { transform: translateY(4px) scaleY(0.9); transform-origin: 50% 100%; animation: mm-sway 3s ease-in-out infinite; }
+.mini-miku[data-pose='sleep'] .mm-body .sprite { transform: translateY(6px) rotate(-6deg); opacity: 0.85; }
+.mini-miku .mm-bubble { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 0.7em; padding: 3px 8px; background: var(--glass-strong); border: 1px solid var(--accent); box-shadow: var(--glow); animation: pop-in 0.18s ease-out; }
+.mini-miku .mm-z { position: absolute; top: -4px; right: -2px; color: var(--accent); font-size: 0.9em; animation: mm-z 2s ease-in-out infinite; }
+@keyframes mm-walk { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-4px) rotate(3deg); } }
+@keyframes mm-dance { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-7px) rotate(8deg); } }
+@keyframes mm-jump { 0% { transform: translateY(0); } 50% { transform: translateY(-16px); } 100% { transform: translateY(0); } }
+@keyframes mm-sway { 0%, 100% { transform: translateY(4px) scaleY(0.9) rotate(-2deg); } 50% { transform: translateY(4px) scaleY(0.9) rotate(2deg); } }
+@keyframes mm-z { 0%, 100% { opacity: 0.2; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-6px); } }
+[data-motion='reduced'] .mini-miku .sprite { animation: none !important; }

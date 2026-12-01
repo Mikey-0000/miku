@@ -90,6 +90,7 @@ export function Settings({ props }: AppProps) {
             <label className="st-check"><input type="checkbox" checked={s.crt} onChange={(e) => set('crt', e.target.checked)} /> CRT scanlines &amp; vignette</label>
             <label className="st-check"><input type="checkbox" checked={s.lockWidgets} onChange={(e) => set('lockWidgets', e.target.checked)} /> Lock-screen widgets (now playing, up next)</label>
             <label className="st-check"><input type="checkbox" checked={s.lockWeather} disabled={!s.lockWidgets} onChange={(e) => set('lockWeather', e.target.checked)} /> Weather on the lock screen <small className="dim">— asks for your browser location (rounded to ~11 km) and contacts open-meteo.com</small></label>
+            <label className="st-check"><input type="checkbox" checked={s.miniMiku} onChange={(e) => set('miniMiku', e.target.checked)} /> Mini Miku — a small friend who walks the taskbar, sits on window title bars and dodges dragged windows</label>
             <label className="st-check"><input type="checkbox" checked={s.companion} onChange={(e) => set('companion', e.target.checked)} /> Show desktop companion</label>
           </section>
         )}
@@ -125,6 +126,17 @@ export function Settings({ props }: AppProps) {
                 <b>Miku Slideshow</b>
                 <small className="dim jp">スライドショー</small>
               </button>
+              <button className={cls('st-card wpc', curWp === 'daynight' && 'on')} onClick={() => { setWallpaperHere('daynight'); playSfx('click'); }} aria-pressed={curWp === 'daynight'} data-wallpaper="daynight">
+                <img src={ARTWORKS[7].thumb ?? ARTWORKS[7].url} alt="" loading="lazy" decoding="async" />
+                <b>Day / Night</b>
+                <small className="dim jp">昼夜 · sunrise to snowy night</small>
+              </button>
+            </div>
+            <div className="st-row" role="group" aria-label="Day/Night phase">
+              <span className="dim">Day / Night phase:</span>
+              {(['auto', 'dawn', 'day', 'dusk', 'night'] as const).map((p) => (
+                <button key={p} className={cls('btn small', s.dayPhase === p && 'on')} aria-pressed={s.dayPhase === p} onClick={() => set('dayPhase', p)} data-phase-btn={p}>{p === 'auto' ? 'Follow my clock' : p}</button>
+              ))}
             </div>
             <label className="st-slider">Slideshow interval
               <input type="range" min={4} max={60} step={1} value={s.slideshowSecs} onChange={(e) => set('slideshowSecs', Number(e.target.value))} aria-label="Slideshow interval in seconds" />

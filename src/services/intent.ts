@@ -12,6 +12,7 @@ export type Intent =
   | { kind: 'prev' }
   | { kind: 'theme'; id: string }
   | { kind: 'slideshow' }
+  | { kind: 'daynight' }
   | { kind: 'stage' }
   | { kind: 'desk'; n: number }
   | { kind: 'snap'; side: 'left' | 'right' }
@@ -60,6 +61,7 @@ export function parseIntent(raw: string, tracks: TrackRef[] = []): Intent | null
     if (/\bleft\b/.test(t)) return { kind: 'snap', side: 'left' };
     if (/\bright\b/.test(t)) return { kind: 'snap', side: 'right' };
   }
+  if (/\b(day\s*\/?\s*night|time of day|sunrise|sunset|snowy night)\b/.test(t) && /\b(wallpaper|background|scene)\b|\bday\s*\/?\s*night\b/.test(t)) return { kind: 'daynight' };
   if (/\bslideshow\b/.test(t) || /\bwallpaper\b.*\b(miku|photos|pictures|art)\b/.test(t)) return { kind: 'slideshow' };
   if (/\b(widget|widgets|sticky|clock widget)\b/.test(t) || /\b(show|add)\b.*\b(clock|mood|visuali[sz]er)\b/.test(t)) {
     if (/\b(note|sticky)\b/.test(t)) return { kind: 'widget', widget: 'notes' };

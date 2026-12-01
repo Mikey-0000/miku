@@ -33,12 +33,14 @@ export function buildEntries(): PaletteEntry[] {
   toggle('crt', 'CRT scanlines', 'effects retro', s.crt, () => sys.setSetting('crt', !s.crt));
   toggle('contrast', 'high contrast', 'accessibility', s.highContrast, () => sys.setSetting('highContrast', !s.highContrast));
   toggle('companion', 'desktop companion', 'miku assistant character', s.companion, () => sys.setSetting('companion', !s.companion));
+  toggle('minimiku', 'Mini Miku', 'walker companion taskbar pet', s.miniMiku, () => sys.setSetting('miniMiku', !s.miniMiku));
   toggle('parallax', 'parallax', 'wallpaper motion', s.parallax, () => sys.setSetting('parallax', !s.parallax));
   toggle('reactive', 'audio-reactive desktop', 'beat pulse music', s.reactive, () => sys.setSetting('reactive', !s.reactive));
 
   for (const t of THEMES) out.push({ id: `theme:${t.id}`, label: `Theme: ${t.name}`, group: 'Setting', hint: t.jp, keywords: 'appearance colours', run: () => sys.setTheme(t.id) });
   if (s.themeLibrary.length) for (const t of s.themeLibrary) out.push({ id: `theme:lib:${t.name}`, label: `Theme: ${t.name} (custom)`, group: 'Setting', keywords: 'appearance colours saved', run: () => { sys.setSetting('customTheme', t); sys.setTheme('custom'); } });
   for (const w of WALLPAPERS) if (sys.isUnlocked(w.id)) out.push({ id: `wp:${w.id}`, label: `Wallpaper: ${w.name}`, group: 'Setting', hint: w.jp, keywords: 'background desktop', run: () => setWallpaperHere(w.id) });
+  out.push({ id: 'wp:daynight', label: 'Wallpaper: Day / Night', group: 'Setting', keywords: 'background desktop sunrise snow night time of day', run: () => setWallpaperHere('daynight') });
   out.push({ id: 'wp:slideshow', label: 'Wallpaper: Miku Slideshow', group: 'Setting', keywords: 'background desktop images', run: () => setWallpaperHere('slideshow') });
 
   const run = (label: string, group: PaletteEntry['group'], kw: string, fn: () => void) => out.push({ id: `cmd:${label}`, label, group, keywords: kw, run: fn });
