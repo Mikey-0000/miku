@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSeason } from '@/hooks/useSeason';
 import { usePlayer } from '@/store/playerStore';
 import { loadLyrics } from '@/services/lyrics';
 import { activeLine, type LrcLine } from '@/services/lrc';
@@ -15,6 +16,7 @@ export function LockWidgets() {
   const currentId = usePlayer((s) => s.currentId);
   const playing = usePlayer((s) => s.playing);
   const time = usePlayer((s) => s.time);
+  const season = useSeason();
   const { state, weather } = useWeather(on && wantWeather);
   const cur = tracks.find((t) => t.id === currentId) ?? tracks[0];
   const [lines, setLines] = useState<LrcLine[]>([]);
@@ -32,6 +34,7 @@ export function LockWidgets() {
   const pl = usePlayer.getState();
   return (
     <div className="lock-widgets" data-testid="lock-widgets">
+      {season.chip && <section className="lw-card lw-season" data-testid="lock-season" aria-label="Seasonal event"><b>{season.chip}</b></section>}
       {cur && (
         <section className="lw-card lw-np" aria-label="Now playing">
           <img src={cur.art} alt="" draggable={false} />

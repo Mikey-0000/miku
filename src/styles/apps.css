@@ -392,3 +392,12 @@ input[type='range'] { accent-color: var(--accent); }
 .ly-list li.cur { background: var(--panel); outline: 1px solid var(--accent); }
 .ly-list li.done .ly-t { color: var(--ok); }
 .ly-t { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+
+.daily-card { border: 1px solid var(--accent); border-radius: 10px; padding: 8px 12px; margin: 8px 0; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.daily-card p { margin: 4px 0; }
+.daily-streak { color: var(--accent2); margin-left: 6px; }
+
+.bond { margin-top: 8px; display: grid; gap: 4px; font-size: 12px; }
+.bond-bar { height: 6px; border-radius: 4px; background: color-mix(in srgb, var(--fg) 15%, transparent); overflow: hidden; }
+.bond-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.bond-outfits { display: flex; flex-wrap: wrap; gap: 4px; }

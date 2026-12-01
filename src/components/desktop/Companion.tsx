@@ -1,4 +1,6 @@
 // Desktop companion: eye tracking, contextual reactions, idle chatter.
+import { knownLines, levelOf } from '@/services/affinityLogic';
+import { useBond } from '@/store/bondStore';
 import { useEffect, useRef, useState } from 'react';
 import { Sprite } from '@/components/Sprite';
 import { useCompanion } from '@/store/companionStore';
@@ -123,7 +125,13 @@ export function Companion() {
   const { text, mood, forced } = useCompanion();
   const ref = useRef<HTMLDivElement>(null);
   const look = useLook(ref);
+  const outfit = useBond((s) => s.bond.outfit);
   useCompanionReactions();
+  const poke = () => {
+    const lv = levelOf(useBond.getState().bond.points);
+    useCompanion.getState().say(pick([...POKES, ...knownLines(lv)]));
+    useBond.getState().award('poke');
+  };
   if (!enabled) return null;
   const shown = forced ?? mood;
   return (
@@ -137,16 +145,16 @@ export function Companion() {
         role="button"
         tabIndex={0}
         aria-label="Companion — click to talk"
-        onClick={() => useCompanion.getState().say(pick(POKES))}
+        onClick={poke}
         onDoubleClick={() => launch('assistant')}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            useCompanion.getState().say(pick(POKES));
+            poke();
           }
         }}
       >
-        <Sprite mood={shown} look={look} talking={!!text} />
+        <Sprite mood={shown} look={look} talking={!!text} outfit={outfit} />
       </div>
     </div>
   );

@@ -147,6 +147,12 @@ export function Settings({ props }: AppProps) {
                 <button key={p} className={cls('btn small', s.dayPhase === p && 'on')} aria-pressed={s.dayPhase === p} onClick={() => set('dayPhase', p)} data-phase-btn={p}>{p === 'auto' ? 'Follow my clock' : p}</button>
               ))}
             </div>
+            <div className="st-row" role="radiogroup" aria-label="Seasonal events">
+              <span className="dim">Seasonal events 季節:</span>
+              {(['auto', 'off', 'winter', 'spring', 'birthday'] as const).map((v) => (
+                <button key={v} className={cls('btn small', s.season === v && 'on')} role="radio" aria-checked={s.season === v} data-season-btn={v} onClick={() => set('season', v)}>{v === 'auto' ? 'Follow the calendar' : v === 'off' ? 'Off' : v === 'winter' ? 'Snow' : v === 'spring' ? 'Sakura' : 'Birthday'}</button>
+              ))}
+            </div>
             <label className="st-slider">Slideshow interval
               <input type="range" min={4} max={60} step={1} value={s.slideshowSecs} onChange={(e) => set('slideshowSecs', Number(e.target.value))} aria-label="Slideshow interval in seconds" />
               <span>{s.slideshowSecs}s</span>

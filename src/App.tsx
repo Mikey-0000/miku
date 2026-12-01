@@ -16,6 +16,9 @@ import { Desktop } from '@/components/desktop/Desktop';
 import { Taskbar, NotificationCenter } from '@/components/desktop/Taskbar';
 import { Tour, useAutoTour } from '@/components/desktop/Tour';
 import { CommandPalette } from '@/components/desktop/CommandPalette';
+import { SeasonOverlay } from '@/components/desktop/SeasonOverlay';
+import { useDayStart } from '@/hooks/useDayStart';
+import { ToyLayer } from '@/components/desktop/ToyLayer';
 import { MiniMiku } from '@/components/desktop/MiniMiku';
 import { StartMenu } from '@/components/desktop/StartMenu';
 import { ContextMenu } from '@/components/desktop/ContextMenu';
@@ -33,6 +36,7 @@ export function App() {
   const phone = useIsPhone();
 
   useAutoTour(phase === 'desktop');
+  useDayStart(phase === 'desktop');
   useSystemEffects();
   useEffect(() => {
     document.documentElement.dataset.phone = String(phone);
@@ -64,6 +68,7 @@ export function App() {
       {phase === 'boot' && <Boot />}
       {phase === 'lock' && <LockScreen />}
       {phase === 'shutdown' && <Shutdown />}
+      {phase === 'desktop' && <SeasonOverlay />}
       {phase === 'desktop' && phone && <PhoneShell />}
       {phase === 'desktop' && !phone && (
         <>
@@ -72,6 +77,7 @@ export function App() {
           <Taskbar notifOpen={notifOpen} setNotifOpen={setNotifOpen} />
           {startOpen && <StartMenu />}
           {notifOpen && <NotificationCenter onClose={() => setNotifOpen(false)} />}
+          <ToyLayer />
           <MiniMiku />
           <Overlays />
         </>

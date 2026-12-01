@@ -7,9 +7,77 @@ interface Props {
   /** Pupil offset, each in -1..1. */
   look: { x: number; y: number };
   talking?: boolean;
+  /** Cosmetic accessory id (see services/affinityLogic OUTFITS). */
+  outfit?: string;
 }
 
-export function Sprite({ mood, look, talking }: Props) {
+/** Accessories drawn over the 120×150 sprite: head hexagon spans x 24–96, y 10–104; shoulders start at y 112. */
+function Outfit({ id }: { id: string }) {
+  switch (id) {
+    case 'headphones':
+      return (
+        <g data-outfit="headphones" fill="none" stroke="var(--accent2)" strokeWidth="4" strokeLinecap="round">
+          <path d="M22 60 C20 6 100 6 98 60" />
+          <rect x="13" y="50" width="13" height="26" rx="5" fill="var(--bg)" />
+          <rect x="94" y="50" width="13" height="26" rx="5" fill="var(--bg)" />
+        </g>
+      );
+    case 'scarf':
+      return (
+        <g data-outfit="scarf" fill="var(--accent2)" stroke="var(--bg)" strokeWidth="1.5">
+          <path d="M30 104 Q60 120 90 104 L92 118 Q60 134 28 118 Z" />
+          <path d="M78 116 L92 142 L80 144 L70 124 Z" />
+        </g>
+      );
+    case 'idol':
+      return (
+        <g data-outfit="idol" fill="none" stroke="var(--accent2)" strokeWidth="3" strokeLinecap="round">
+          <path d="M26 44 Q60 4 94 44" />
+          <path d="M26 70 Q22 96 52 98" />
+          <circle cx="54" cy="98" r="4" fill="var(--accent2)" />
+          <path d="M92 18 l3 7 7 1 -5 5 1 7 -6 -4 -6 4 1 -7 -5 -5 7 -1z" fill="var(--accent)" stroke="none" />
+        </g>
+      );
+    case 'crown':
+      return (
+        <g data-outfit="crown" fill="var(--accent2)" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round">
+          <path d="M34 22 L40 -2 L52 14 L60 -6 L68 14 L80 -2 L86 22 Z" />
+          <circle cx="60" cy="-6" r="3" fill="var(--accent)" />
+        </g>
+      );
+    case 'santa':
+      return (
+        <g data-outfit="santa" stroke="#fff" strokeWidth="1.5">
+          <path d="M26 26 Q50 -22 94 0 Q92 14 94 26 Q60 16 26 26 Z" fill="var(--danger)" />
+          <rect x="22" y="22" width="76" height="9" rx="4.5" fill="#fff" />
+          <circle cx="96" cy="2" r="6" fill="#fff" />
+        </g>
+      );
+    case 'sakura':
+      return (
+        <g data-outfit="sakura" fill="var(--accent2)" stroke="#fff" strokeWidth="1">
+          {[[34, 20], [46, 10], [60, 6], [74, 10], [86, 20]].map(([x, y]) => (
+            <g key={x}>
+              {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx={x} cy={y - 4} rx="3" ry="5" transform={`rotate(${a} ${x} ${y})`} />)}
+              <circle cx={x} cy={y} r="1.8" fill="#fff" stroke="none" />
+            </g>
+          ))}
+        </g>
+      );
+    case 'party':
+      return (
+        <g data-outfit="party" stroke="var(--bg)" strokeWidth="1.5">
+          <path d="M60 -14 L82 24 L38 24 Z" fill="var(--accent)" />
+          <path d="M52 8 L68 8 M47 16 L73 16" stroke="var(--accent2)" strokeWidth="3" fill="none" />
+          <circle cx="60" cy="-14" r="5" fill="var(--accent2)" />
+        </g>
+      );
+    default:
+      return null;
+  }
+}
+
+export function Sprite({ mood, look, talking, outfit }: Props) {
   const ex = look.x * 4;
   const ey = look.y * 3;
   const eyes = (() => {
@@ -76,7 +144,7 @@ export function Sprite({ mood, look, talking }: Props) {
     );
 
   return (
-    <svg className="sprite" viewBox="0 0 120 150" role="img" aria-label={`Companion, feeling ${mood}`}>
+    <svg className="sprite" viewBox="0 0 120 150" overflow="visible" role="img" aria-label={`Companion, feeling ${mood}`}>
       {/* ribbons of light */}
       <path className="ribbon l" d="M24 38 C-4 60 -4 100 12 142 C16 108 24 80 34 56" fill="rgba(var(--accent-rgb),0.28)" stroke="var(--accent)" strokeWidth="1.5" />
       <path className="ribbon r" d="M96 38 C124 60 124 100 108 142 C104 108 96 80 86 56" fill="rgba(var(--accent-rgb),0.28)" stroke="var(--accent)" strokeWidth="1.5" />
@@ -91,6 +159,7 @@ export function Sprite({ mood, look, talking }: Props) {
       {eyes}
       {mouth}
       <text x="60" y="140" textAnchor="middle" fontSize="9" fill="var(--accent)" fontFamily="monospace">01</text>
+      {outfit && outfit !== 'none' && <Outfit id={outfit} />}
     </svg>
   );
 }

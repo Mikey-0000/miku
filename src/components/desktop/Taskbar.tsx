@@ -1,4 +1,6 @@
 import { MiniPlayer } from './MiniPlayer';
+import { useSeason } from '@/hooks/useSeason';
+import { SEASONS } from '@/services/seasonLogic';
 import { DESK_COUNT } from '@/store/windowLogic';
 import { useEffect, useState } from 'react';
 import { useWindows } from '@/store/windowStore';
@@ -37,6 +39,7 @@ export function Taskbar({ notifOpen, setNotifOpen }: { notifOpen: boolean; setNo
   const dnd = useSystem((s) => s.settings.dnd);
   const now = useClock();
   const online = useOnline();
+  const season = useSeason();
 
   return (
     <nav className="taskbar" aria-label="Taskbar" data-testid="taskbar">
@@ -94,6 +97,7 @@ export function Taskbar({ notifOpen, setNotifOpen }: { notifOpen: boolean; setNo
       </div>
       <div className="tray">
         <MiniPlayer />
+        {season.chip && <span className="season-chip" data-testid="season-chip" title={SEASONS[season.id!].name}>{season.chip}</span>}
         <span className={cls('online', !online && 'off')} title="Reflects your browser's network state. MIKU OS itself needs no network.">
           <i /> <span>{online ? 'ONLINE' : 'OFFLINE'}</span>
         </span>

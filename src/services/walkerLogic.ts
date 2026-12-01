@@ -1,6 +1,6 @@
 // Pure behaviour model for "Mini Miku": a small companion that strolls along the taskbar, hops onto
 // window title bars, dances to music, naps when you are away, and jumps when a dragged window hits her.
-export type Pose = 'idle' | 'walk' | 'sit' | 'startle' | 'dance' | 'sleep' | 'fall';
+export type Pose = 'idle' | 'walk' | 'sit' | 'startle' | 'dance' | 'sleep' | 'fall' | 'eat';
 
 export interface Rect {
   x: number;
@@ -29,6 +29,8 @@ export interface Walker {
   /** Short speech-bubble text and when it was set. */
   say: string;
   sayAt: number;
+  /** How many leeks she has finished eating (the caller removes the toy when this goes up). */
+  ate: number;
 }
 export interface Env {
   w: number;
@@ -41,6 +43,8 @@ export interface Env {
   now: number;
   /** Timestamp of the last user input. */
   idleSince: number;
+  /** x of the nearest leek resting on the floor, if any — she is drawn to it. */
+  leekX?: number | null;
   rnd: () => number;
 }
 
@@ -51,7 +55,7 @@ export const FALL_SPEED = 700;
 export const SLEEP_AFTER_MS = 90_000;
 const MARGIN = 32;
 
-export const newWalker = (x: number, floorY: number, now = 0): Walker => ({ x, y: floorY, dir: 1, pose: 'idle', until: now + 1200, since: now, target: null, perch: null, say: '', sayAt: 0 });
+export const newWalker = (x: number, floorY: number, now = 0): Walker => ({ x, y: floorY, dir: 1, pose: 'idle', until: now + 1200, since: now, target: null, perch: null, say: '', sayAt: 0, ate: 0 });
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 export const bodyRect = (s: Pick<Walker, 'x' | 'y'>): Rect => ({ x: s.x - BODY.w / 2, y: s.y - BODY.h, w: BODY.w, h: BODY.h });
@@ -98,11 +102,18 @@ export function tick(prev: Walker, env: Env, dt: number): Walker {
       if (now >= s.until) return { ...s, pose: 'idle', target: null, until: now + 600, since: now };
       return s;
     }
+    case 'eat':
+      return now >= s.until ? { ...s, pose: 'idle', ate: s.ate + 1, until: now + 900, since: now } : s;
     case 'walk': {
+      // A leek on the floor beats wandering: head straight for it.
+      if (env.leekX != null) s.target = env.leekX;
       const t = s.target ?? s.x;
       const step = Math.min(Math.abs(t - s.x), WALK_SPEED * dt);
       s.x += Math.sign(t - s.x) * step;
-      if (Math.abs(t - s.x) < 1) return { ...s, pose: 'idle', target: null, until: now + 1500 + rnd() * 3000, since: now };
+      if (Math.abs(t - s.x) < 1) {
+        if (env.leekX != null && Math.abs(env.leekX - s.x) < 14) return say({ ...s, pose: 'eat', target: null, until: now + 1300, since: now }, 'Leek!! Nom nom.', now);
+        return { ...s, pose: 'idle', target: null, until: now + 1500 + rnd() * 3000, since: now };
+      }
       return s;
     }
     case 'dance':
@@ -115,6 +126,7 @@ export function tick(prev: Walker, env: Env, dt: number): Walker {
       // idle: decide what to do next
       if (now < s.until) return s;
       const r = rnd();
+      if (env.leekX != null && now - env.idleSince <= SLEEP_AFTER_MS) return say({ ...s, pose: 'walk', target: env.leekX, dir: env.leekX >= s.x ? 1 : -1, since: now }, 'Is that a leek?!', now);
       if (now - env.idleSince > SLEEP_AFTER_MS) return { ...s, pose: 'sleep', until: now + 25_000, since: now };
       if (env.playing && r < 0.35) return { ...s, pose: 'dance', until: now + 3500, since: now };
       // No perch-hopping while the user is dragging a window.

@@ -15,6 +15,13 @@ export interface AchStats {
   puzzles: number;
   bigPuzzle: boolean;
   edits: number;
+  leeks: number;
+  birthday: boolean;
+  snow: boolean;
+  sakura: boolean;
+  composer: boolean;
+  charter: boolean;
+  lyricist: boolean;
 }
 
 /** Values derived from other stores (kept out of AchStats because they are not owned here). */
@@ -23,14 +30,16 @@ export interface AchExternal {
   sRanks: number;
   favs: number;
   widgets: number;
+  bondLevel: number;
+  dailyStreak: number;
 }
 
 export interface AchSnapshot extends AchExternal {
   stats: AchStats;
 }
 
-export const EMPTY_STATS: AchStats = { boots: 0, appsOpened: [], tracksPlayed: [], snaps: 0, desks: [], sparkles: 0, karaoke: false, slideshow: false, stage: false, sanku: false, commands: 0, drops: 0, puzzles: 0, bigPuzzle: false, edits: 0 };
-export const EMPTY_EXTERNAL: AchExternal = { discoveries: 0, sRanks: 0, favs: 0, widgets: 0 };
+export const EMPTY_STATS: AchStats = { boots: 0, appsOpened: [], tracksPlayed: [], snaps: 0, desks: [], sparkles: 0, karaoke: false, slideshow: false, stage: false, sanku: false, commands: 0, drops: 0, puzzles: 0, bigPuzzle: false, edits: 0, leeks: 0, birthday: false, snow: false, sakura: false, composer: false, charter: false, lyricist: false };
+export const EMPTY_EXTERNAL: AchExternal = { discoveries: 0, sRanks: 0, favs: 0, widgets: 0, bondLevel: 0, dailyStreak: 0 };
 
 /** The ten core apps (the Achievements app itself is not counted). */
 export const CORE_APPS = ['explorer', 'player', 'terminal', 'gallery', 'settings', 'notepad', 'assistant', 'archive', 'arcade', 'monitor'];
@@ -66,6 +75,16 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'puzzler', title: 'Puzzler', jp: 'パズル', desc: 'Solve an Art Puzzle.', done: (s) => s.stats.puzzles >= 1 },
   { id: 'puzzle-pro', title: 'Puzzle Pro', jp: '達人', desc: 'Solve a 5×5 puzzle.', done: (s) => s.stats.bigPuzzle },
   { id: 'photographer', title: 'Photographer', jp: 'フォトグラファー', desc: 'Save or export an edit from Photo Studio.', done: (s) => s.stats.edits >= 1 },
+  { id: 'leek-lover', title: 'Leek Lover', jp: 'ネギ好き', desc: 'Watch Mini Miku eat 10 leeks.', progress: (s) => count(s.stats.leeks, 10), done: (s) => s.stats.leeks >= 10 },
+  { id: 'best-friend', title: 'Best Friend', jp: '大親友', desc: 'Reach bond level 4 with the companion.', progress: (s) => count(s.bondLevel, 4), done: (s) => s.bondLevel >= 4 },
+  { id: 'composer', title: 'Composer', jp: '作曲家', desc: 'Make a loop in Synth Studio and use or export it.', done: (s) => s.stats.composer },
+  { id: 'charter', title: 'Chart Maker', jp: '譜面職人', desc: 'Record and save your own Arcade chart.', done: (s) => s.stats.charter },
+  { id: 'lyricist', title: 'Lyricist', jp: '作詞家', desc: 'Time-stamp your own lyrics in the Player.', done: (s) => s.stats.lyricist },
+  { id: 'snow-festival', title: 'Snow Festival', jp: '雪まつり', desc: 'Visit during the winter event (1 Dec – 5 Jan).', done: (s) => s.stats.snow },
+  { id: 'sakura-viewing', title: 'Hanami', jp: '花見', desc: 'Visit during sakura season (20 Mar – 20 Apr).', done: (s) => s.stats.sakura },
+  { id: 'birthday-guest', title: 'Birthday Guest', jp: '誕生日', desc: 'Visit on 31 August, Miku’s birthday.', done: (s) => s.stats.birthday },
+  { id: 'daily-3', title: 'On a Roll', jp: '3日連続', desc: 'Complete the daily challenge 3 days in a row.', progress: (s) => count(s.dailyStreak, 3), done: (s) => s.dailyStreak >= 3 },
+  { id: 'daily-7', title: 'Devoted Fan', jp: '7日連続', desc: 'Complete the daily challenge 7 days in a row.', progress: (s) => count(s.dailyStreak, 7), done: (s) => s.dailyStreak >= 7 },
   { id: 'secret-hunter', title: 'Secret Hunter', jp: '秘密探し', desc: 'Find all 4 hidden files.', progress: (s) => count(s.discoveries, 4), done: (s) => s.discoveries >= 4 },
   { id: 's-rank', title: 'S Rank', jp: 'Sランク', desc: 'Earn an S rank in the Arcade.', reward: 'gold', done: (s) => s.sRanks >= 1 },
   { id: 'stage-fright', title: 'Stage Fright', jp: 'ステージ', desc: 'Enter Concert Mode.', reward: 'concert', done: (s) => s.stats.stage },

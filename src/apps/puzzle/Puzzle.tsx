@@ -1,3 +1,7 @@
+import { DailyCard } from '@/components/DailyCard';
+import { useBond } from '@/store/bondStore';
+import { useDaily } from '@/store/dailyStore';
+import { puzzleMet } from '@/services/dailyLogic';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type KeyboardEvent as RKeyboardEvent } from 'react';
 import type { AppProps } from '../AppView';
 import { usePhotoSources, squareCrop } from '@/services/photoSources';
@@ -78,6 +82,9 @@ export function Puzzle(_: AppProps) {
       const r = boardEl.current?.getBoundingClientRect();
       if (r) spawnBurst(r.left + r.width / 2, r.top + r.height / 2, 24);
       useAch.getState().bump('puzzles');
+      useBond.getState().award('puzzle');
+      const dd = useDaily.getState().today();
+      if (dd.kind === 'puzzle' && puzzleMet(dd, { photoId: srcId, n, mode, secs: t })) useDaily.getState().completeToday();
       if (n === 5) useAch.getState().flag('bigPuzzle');
     }
   };
@@ -120,6 +127,7 @@ export function Puzzle(_: AppProps) {
 
   return (
     <div className="pz" data-testid="puzzle">
+      <DailyCard kind="puzzle" onPlay={() => { const d = useDaily.getState().today(); if (d.kind === 'puzzle') { setSrcId(d.photoId); setMode('slide'); setN(d.n); } }} />
       <div className="pz-bar">
         <div className="st-row" role="group" aria-label="Mode">
           <button className={cls('btn small', mode === 'slide' && 'on')} aria-pressed={mode === 'slide'} onClick={() => setMode('slide')} data-testid="pz-mode-slide">Sliding tiles</button>

@@ -1,5 +1,7 @@
 // Synth Studio: a 16-step sequencer with Vocaloid-style voices, a playable keyboard, WAV export,
 // and one-click "use as boot sound / notification sound".
+import { useAch } from '@/store/achStore';
+import { useBond } from '@/store/bondStore';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AppProps } from '../AppView';
 import { getCtx, getMaster } from '@/services/audioContext';
@@ -132,6 +134,8 @@ export function SynthStudio(_: AppProps) {
     setBusy('Rendering…');
     const blob = await exportWav(2);
     download(blob, `miku-loop-${p.bpm}bpm.wav`);
+    useAch.getState().flag('composer');
+    useBond.getState().award('synth');
     setBusy('');
     notify('Loop exported', `${(blob.size / 1024).toFixed(0)} KB WAV`, 'success');
   };
@@ -140,6 +144,8 @@ export function SynthStudio(_: AppProps) {
     setBusy('Rendering…');
     const blob = await exportWav(1, kind === 'boot' ? 4 : 2.5);
     await saveCustomSound(kind, blob);
+    useAch.getState().flag('composer');
+    useBond.getState().award('synth');
     useSystem.getState().setSetting(kind === 'boot' ? 'bootSound' : 'ringSound', 'custom');
     setBusy('');
     notify(kind === 'boot' ? 'Boot sound set' : 'Notification sound set', 'Your loop will play from now on. Change it in Settings → Sound.', 'success');

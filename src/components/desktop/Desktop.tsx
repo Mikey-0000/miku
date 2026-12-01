@@ -5,6 +5,7 @@ import { Wallpaper } from './Wallpaper';
 import { Widgets } from './Widgets';
 import { useWidgets, WIDGET_LABEL, SINGLETON, type WidgetKind } from '@/store/widgetStore';
 import { useWindows, viewport } from '@/store/windowStore';
+import { useToys } from '@/store/toyStore';
 import { useSnap } from '@/store/snapStore';
 import { snapRect } from '@/store/windowLogic';
 import { wallpaperFor, setWallpaperHere } from '@/services/desks';
@@ -111,6 +112,7 @@ export function Desktop() {
       { label: 'Refresh Wallpaper', onSelect: () => setBump((b) => b + 1) },
       { label: 'Miku Slideshow wallpaper', onSelect: () => setWallpaperHere('slideshow') },
       { label: 'Concert Mode', onSelect: () => useSystem.getState().setStage(true) },
+      { label: 'Drop a leek here 🥬', onSelect: () => useToys.getState().drop(e.clientX, e.clientY, window.innerWidth) },
       { separator: true },
       { label: 'WIDGETS', header: true },
       ...(['clock', 'mood', 'viz', 'notes'] as WidgetKind[]).map((k) => ({

@@ -1,3 +1,8 @@
+import { DailyCard } from '@/components/DailyCard';
+import { useBond } from '@/store/bondStore';
+import { useAch } from '@/store/achStore';
+import { useDaily } from '@/store/dailyStore';
+import { arcadeMet } from '@/services/dailyLogic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AppProps } from '../AppView';
 import { usePlayer } from '@/store/playerStore';
@@ -109,10 +114,13 @@ export function Arcade(_: AppProps) {
     }
     const rank = r.score > 0 ? submitScore(scoreKey, { name: sys.settings.username || 'guest', score: r.score, grade: r.grade, accuracy: r.accuracy, combo: r.maxCombo, at: Date.now() }) : 0;
     setBoard(loadBoard());
+    useBond.getState().award('arcade');
+    const dd = useDaily.getState().today();
+    if (dd.kind === 'arcade' && track && arcadeMet(dd, { trackId: track.id, diff, custom: scoreKey.includes(':c-'), accuracy: r.accuracy, maxCombo: r.maxCombo })) useDaily.getState().completeToday();
     setResult({ score: r.score, grade: r.grade, accuracy: r.accuracy, maxCombo: r.maxCombo, perfect: r.perfect, great: r.great, good: r.good, miss: r.miss, fullCombo: r.fullCombo, isBest, unlocked: got, rank });
     setPhase('results');
     playSfx(r.grade === 'D' ? 'error' : 'unlock');
-  }, [scoreKey]);
+  }, [scoreKey, diff, track?.id]);
 
   const draw = useCallback(() => {
     const c = canvas.current;
@@ -440,6 +448,7 @@ export function Arcade(_: AppProps) {
         onClose={() => setEditor(false)}
         onSave={(m, play) => {
           saveMaps(addMap(maps, m));
+          useAch.getState().flag('charter');
           setChartId(m.id);
           setEditor(false);
           setMapMsg(`Saved “${m.name}” (${m.notes.length} notes).`);
@@ -453,6 +462,7 @@ export function Arcade(_: AppProps) {
       <div className="ac menu">
         <h2>RHYTHM ARCADE <span className="jp dim">リズムゲーム</span></h2>
         <p className="dim">Hit the notes as they cross the line. Keys <kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd> (or arrow keys) — or tap the lanes on touch screens.</p>
+        <DailyCard kind="arcade" onPlay={() => { const d = useDaily.getState().today(); if (d.kind === 'arcade') { setTrackId(d.trackId); setDiff(d.diff); setChartId(null); } }} />
         <div className="ac-cols">
           <section>
             <h3>Track</h3>

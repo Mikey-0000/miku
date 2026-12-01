@@ -1,4 +1,7 @@
 // Feeds the achievement store from the rest of the OS by watching stores (no changes needed in each app).
+import { useBond } from '@/store/bondStore';
+import { useDaily } from '@/store/dailyStore';
+import { levelOf } from '@/services/affinityLogic';
 import { useEffect } from 'react';
 import { useAch } from '@/store/achStore';
 import { useWindows } from '@/store/windowStore';
@@ -38,6 +41,8 @@ export function useAchievements(enabled: boolean) {
         sRanks: Object.values(sys.highScores).filter((h) => h.grade === 'S').length,
         favs: useGallery.getState().favs.length,
         widgets: useWidgets.getState().widgets.length,
+        bondLevel: levelOf(useBond.getState().bond.points),
+        dailyStreak: Math.max(useDaily.getState().streak(), useDaily.getState().state.best),
       });
     };
     syncWindows();
@@ -48,6 +53,8 @@ export function useAchievements(enabled: boolean) {
       useSystem.subscribe(syncExternal),
       useGallery.subscribe(syncExternal),
       useWidgets.subscribe(syncExternal),
+      useBond.subscribe(syncExternal),
+      useDaily.subscribe(syncExternal),
     ];
     return () => offs.forEach((off) => off());
   }, [enabled]);

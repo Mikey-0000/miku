@@ -7,6 +7,9 @@ import { useSystem } from '@/store/systemStore';
 import { FALLBACK, GREETINGS, pick, reply, timeBucket, type Expression } from '@/data/dialogue';
 import { DEV_CREDIT } from '@/config/credits';
 import { cls } from '@/services/util';
+import { useBond } from '@/store/bondStore';
+import { useDaily } from '@/store/dailyStore';
+import { LEVELS, OUTFITS, isUnlocked, progress } from '@/services/affinityLogic';
 import { tryCommand } from '@/services/intentRun';
 
 interface Msg {
@@ -54,10 +57,26 @@ export function Assistant(_: AppProps) {
     }, 450);
   };
 
+  const bond = useBond((s) => s.bond);
+  const dailyState = useDaily((s) => s.state);
+  void dailyState;
+  const streak = useDaily.getState().streak();
+  const pr = progress(bond.points);
   return (
     <div className="as">
       <div className="as-stage" ref={box}>
-        <Sprite mood={mood} look={look} talking={talking} />
+        <Sprite mood={mood} look={look} talking={talking} outfit={bond.outfit} />
+        <section className="bond" data-testid="bond" aria-label="Bond with Miku">
+          <b data-testid="bond-level">Bond Lv {pr.level} · {LEVELS[pr.level].name} <span className="jp dim">{LEVELS[pr.level].jp}</span></b>
+          <div className="bond-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pr.ratio * 100)} aria-label="Progress to next bond level"><i style={{ width: `${Math.round(pr.ratio * 100)}%` }} /></div>
+          <small className="dim">{bond.visits} day{bond.visits === 1 ? '' : 's'} together · 🔥 {streak} · 🥬 {bond.leeks}</small>
+          <div className="bond-outfits" role="radiogroup" aria-label="Outfit">
+            {OUTFITS.map((o) => {
+              const ok = isUnlocked(bond, o);
+              return <button key={o.id} className={cls('btn small', bond.outfit === o.id && 'on')} role="radio" aria-checked={bond.outfit === o.id} disabled={!ok} data-outfit-btn={o.id} title={ok ? o.jp : o.level !== undefined ? `Reach bond level ${o.level}` : `Be here for the ${o.season} event`} onClick={() => useBond.getState().equip(o.id)}>{ok ? o.name : '🔒 ' + o.name}</button>;
+            })}
+          </div>
+        </section>
         <div className="as-moods" role="group" aria-label="Expression">
           {MOODS.map(([m, label]) => (
             <button key={m} className={cls('btn small', mood === m && 'on')} aria-pressed={mood === m} onClick={() => { setMood(m); useCompanion.getState().force(null); }}>{label}</button>

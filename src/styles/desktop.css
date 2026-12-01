@@ -297,3 +297,9 @@
 @keyframes mm-sway { 0%, 100% { transform: translateY(4px) scaleY(0.9) rotate(-2deg); } 50% { transform: translateY(4px) scaleY(0.9) rotate(2deg); } }
 @keyframes mm-z { 0%, 100% { opacity: 0.2; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-6px); } }
 [data-motion='reduced'] .mini-miku .sprite { animation: none !important; }
+
+/* Desktop toys */
+.toy-layer { position: fixed; inset: 0; z-index: 8100; pointer-events: none; }
+.toy { position: absolute; left: 0; top: 0; width: 40px; height: 60px; padding: 0; background: none; border: 0; pointer-events: auto; cursor: grab; touch-action: none; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5)); will-change: transform; }
+.toy[data-state='held'] { cursor: grabbing; }
+.mini-miku[data-pose='eat'] .mm-body .sprite { animation: mm-sway 0.35s ease-in-out infinite; }

@@ -634,3 +634,8 @@ kbd {
 .tour-actions { display: flex; gap: 8px; align-items: center; }
 @media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } }
 .lw-lyric { color: var(--accent2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* Seasonal events */
+.season-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 5; pointer-events: none; }
+.season-chip { font-size: 11px; padding: 0 8px; white-space: nowrap; color: var(--accent2); align-self: center; }
+@media (max-width: 900px) { .season-chip { display: none; } }

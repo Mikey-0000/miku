@@ -29,6 +29,7 @@ export interface Settings {
   parallax: boolean;
   sparkles: boolean; // click-to-react particles
   reactive: boolean; // audio-reactive desktop
+  season: 'auto' | 'off' | 'winter' | 'spring' | 'birthday'; // seasonal events
   tourDone: boolean; // first-run guided tour has been seen or skipped
   phoneMode: 'auto' | 'on' | 'off'; // phone layout: launcher + full-screen apps
   miniMiku: boolean; // pose-reactive mini companion on the taskbar and window title bars
@@ -82,6 +83,7 @@ export const DEFAULT_SETTINGS: Settings = {
   parallax: true,
   sparkles: true,
   reactive: true,
+  season: 'auto',
   tourDone: false,
   phoneMode: 'auto',
   miniMiku: true,

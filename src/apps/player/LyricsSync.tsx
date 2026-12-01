@@ -1,4 +1,6 @@
 // Lyrics editor: type or paste lyrics, then tap along while the song plays to stamp each line.
+import { useAch } from '@/store/achStore';
+import { useBond } from '@/store/bondStore';
 import { useEffect, useRef, useState } from 'react';
 import { usePlayer } from '@/store/playerStore';
 import { engine } from '@/services/audioEngine';
@@ -44,7 +46,11 @@ export function LyricsSync({ trackId, existing, seed, onDone, onCancel }: { trac
     const lines = syncedLines(sync);
     const n = await saveLrc(trackId, toLrc(lines));
     useSystem.getState().notify(n ? 'Lyrics saved' : 'Nothing to save', n ? `${n} synced lines attached to this track.` : 'Tap at least one line first.', n ? 'success' : 'warn');
-    if (n) onDone();
+    if (n) {
+      useAch.getState().flag('lyricist');
+      useBond.getState().award('lyrics');
+      onDone();
+    }
   };
   const restart = async () => {
     p.seek(0);

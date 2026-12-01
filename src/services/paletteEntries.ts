@@ -14,6 +14,7 @@ import { tryCommand } from './intentRun';
 import { useCompanion } from '@/store/companionStore';
 import { canInstall, promptInstall } from './pwa';
 import { downloadBackup } from './backup';
+import { useToys } from '@/store/toyStore';
 
 const MAX_FILES = 300;
 
@@ -46,6 +47,11 @@ export function buildEntries(): PaletteEntry[] {
   out.push({ id: 'wp:slideshow', label: 'Wallpaper: Miku Slideshow', group: 'Setting', keywords: 'background desktop images', run: () => setWallpaperHere('slideshow') });
 
   const run = (label: string, group: PaletteEntry['group'], kw: string, fn: () => void) => out.push({ id: `cmd:${label}`, label, group, keywords: kw, run: fn });
+  run('Preview the Snow Festival', 'Setting', 'season winter snow christmas event', () => sys.setSetting('season', 'winter'));
+  run('Preview Sakura season', 'Setting', 'season spring sakura petals event', () => sys.setSetting('season', 'spring'));
+  run('Preview the Birthday event', 'Setting', 'season birthday confetti event 39', () => sys.setSetting('season', 'birthday'));
+  run('Seasonal events: follow the calendar', 'Setting', 'season auto reset event', () => sys.setSetting('season', 'auto'));
+  run('Drop a leek for Mini Miku', 'Setting', 'toy leek mini miku pet play', () => { useToys.getState().drop(80 + Math.random() * (window.innerWidth - 160), 60, window.innerWidth); });
   run('Take the guided tour', 'Setting', 'tour help intro welcome tutorial onboarding', () => sys.setTour(true));
   run('Export a backup of all my data', 'Setting', 'save download export backup data', () => void downloadBackup().then((r) => sys.notify('Backup saved', r.name, 'success')));
   run(s.phoneMode === 'on' ? 'Switch to the desktop layout' : 'Switch to the phone layout', 'Setting', 'phone mobile launcher touch layout', () => sys.setSetting('phoneMode', s.phoneMode === 'on' ? 'off' : 'on'));
