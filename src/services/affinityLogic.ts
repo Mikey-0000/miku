@@ -1,5 +1,5 @@
 // The companion's bond with you: points, levels, daily caps (so it cannot be ground), and what each level unlocks.
-export type Source = 'visit' | 'poke' | 'app' | 'music' | 'arcade' | 'puzzle' | 'daily' | 'leek' | 'lyrics' | 'synth';
+export type Source = 'visit' | 'poke' | 'app' | 'music' | 'arcade' | 'puzzle' | 'daily' | 'leek' | 'lyrics' | 'synth' | 'focus';
 
 /** Points per event and the most that source can add per day. */
 export const RULES: Record<Source, { pts: number; cap: number }> = {
@@ -13,6 +13,7 @@ export const RULES: Record<Source, { pts: number; cap: number }> = {
   leek: { pts: 3, cap: 15 },
   lyrics: { pts: 4, cap: 8 },
   synth: { pts: 3, cap: 9 },
+  focus: { pts: 3, cap: 12 },
 };
 
 export const LEVELS = [

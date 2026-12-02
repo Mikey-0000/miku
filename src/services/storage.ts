@@ -18,7 +18,11 @@ export function loadJSON<T>(key: string, fallback: T): T {
     const store = ls();
     const raw = store ? store.getItem(key) : (memory.get(key) ?? null);
     if (raw == null) return fallback;
-    return { ...(typeof fallback === 'object' && fallback ? fallback : {}), ...JSON.parse(raw) } as T;
+    const parsed: unknown = JSON.parse(raw);
+    // Arrays (and other non-objects) are returned as stored; spreading them into an object would corrupt them.
+    if (Array.isArray(fallback)) return (Array.isArray(parsed) ? parsed : fallback) as T;
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return (typeof fallback === 'object' && fallback ? fallback : (parsed as T)) as T;
+    return { ...(typeof fallback === 'object' && fallback ? fallback : {}), ...parsed } as T;
   } catch {
     return fallback;
   }

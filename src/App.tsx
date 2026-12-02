@@ -17,6 +17,7 @@ import { Taskbar, NotificationCenter } from '@/components/desktop/Taskbar';
 import { Tour, useAutoTour } from '@/components/desktop/Tour';
 import { CommandPalette } from '@/components/desktop/CommandPalette';
 import { SeasonOverlay } from '@/components/desktop/SeasonOverlay';
+import { useBackgroundJobs } from '@/hooks/useBackgroundJobs';
 import { useDayStart } from '@/hooks/useDayStart';
 import { ToyLayer } from '@/components/desktop/ToyLayer';
 import { MiniMiku } from '@/components/desktop/MiniMiku';
@@ -37,6 +38,7 @@ export function App() {
 
   useAutoTour(phase === 'desktop');
   useDayStart(phase === 'desktop');
+  useBackgroundJobs(phase === 'desktop');
   useSystemEffects();
   useEffect(() => {
     document.documentElement.dataset.phone = String(phone);

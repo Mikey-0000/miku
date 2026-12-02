@@ -11,7 +11,7 @@ interface Saved {
 
 const saved = loadJSON<Saved>(KEY, { stats: EMPTY_STATS, unlocked: [] });
 
-type NumKey = 'boots' | 'snaps' | 'sparkles' | 'commands' | 'drops' | 'puzzles' | 'edits' | 'leeks';
+type NumKey = 'boots' | 'snaps' | 'sparkles' | 'commands' | 'drops' | 'puzzles' | 'edits' | 'leeks' | 'cards' | 'pomos' | 'pkgs' | 'games';
 type FlagKey = 'karaoke' | 'slideshow' | 'stage' | 'sanku' | 'bigPuzzle' | 'birthday' | 'snow' | 'sakura' | 'composer' | 'charter' | 'lyricist';
 
 interface AchState extends Saved {

@@ -3,6 +3,7 @@
 import { OS_BUILD, OS_CODENAME, OS_NAME, OS_VERSION, DEV_CREDIT } from '@/config/credits';
 import { basename, getNode, list, normalize, type FsDir } from './vfs';
 import { DISCOVERIES, THEMES } from '@/data/catalog';
+import { GAME_IDS, GAME_PROMPT, PACKAGES, applyFilter, isFilter, mpm, pkgById, playGame, splitRedirect, splitUnquoted, startGame, type GameState } from './termExtras';
 
 export type LineKind = 'out' | 'err' | 'dim' | 'accent' | 'art' | 'pink';
 export interface TermLine {
@@ -23,7 +24,11 @@ export type Effect =
   | { type: 'mkdir'; path: string }
   | { type: 'touch'; path: string }
   | { type: 'remove'; path: string }
-  | { type: 'move'; from: string; to: string };
+  | { type: 'move'; from: string; to: string }
+  | { type: 'write'; path: string; text: string; append: boolean }
+  | { type: 'install'; id: string }
+  | { type: 'uninstall'; id: string }
+  | { type: 'gamewin'; id: string };
 
 export interface TermCtx {
   cwd: string;
@@ -35,12 +40,19 @@ export interface TermCtx {
   history: string[];
   startedAt: number;
   now: () => number;
+  /** Packages installed with mpm. */
+  installed?: string[];
+  /** A text game in progress (all input goes to it until it ends). */
+  game?: GameState | null;
+  rnd?: () => number;
 }
 
 export interface TermResult {
   lines: TermLine[];
   effects: Effect[];
   cwd: string;
+  /** New game state: undefined = unchanged, null = game ended. */
+  game?: GameState | null;
 }
 
 export const APP_IDS = ['player', 'assistant', 'terminal', 'explorer', 'archive', 'gallery', 'arcade', 'settings', 'notepad', 'monitor'];
@@ -84,6 +96,9 @@ export const HELP_LINES: TermLine[] = [
   ln('  theme [id]        list or change theme (classic sakura snow corrupted)'),
   ln('  ps                running windows         date / whoami / uname'),
   ln('  clear             clear the screen        reboot / shutdown'),
+  ln('  a | grep x | wc   pipes (grep head tail wc sort uniq rev upper lower nl)   echo hi > file'),
+  ln('  mpm list          fake package manager — install silly commands'),
+  ln('  games / play <g>  small text games: guess, hangman, rps'),
   ln('  39  leek  concert  resonance  stage     …a few commands are not listed here.', 'dim'),
   ln('  Tip: hidden files start with a dot. Try  ls -a', 'dim'),
 ];
@@ -124,7 +139,39 @@ export function tokenize(line: string): string[] {
   return out;
 }
 
+const BUILTIN = ['help', 'neofetch', 'ls', 'cd', 'pwd', 'cat', 'mkdir', 'touch', 'rm', 'mv', 'echo', 'open', 'theme', 'ps', 'date', 'whoami', 'uname', 'history', 'clear', 'reboot', 'shutdown', '39', 'leek', 'concert', 'resonance', 'miku', 'exit', 'grep', 'head', 'tail', 'wc', 'sort', 'uniq', 'rev', 'upper', 'lower', 'nl', 'mpm', 'play', 'games'];
+
+/** Entry point: handles a running game, pipes (`a | b`) and redirection (`> file`), then one command. */
 export function execute(ctx: TermCtx, line: string): TermResult {
+  const rnd = ctx.rnd ?? Math.random;
+  if (ctx.game) {
+    const g = playGame(ctx.game, line, rnd);
+    const res: TermResult = { lines: g.lines, effects: g.won ? [{ type: 'gamewin', id: ctx.game.g }] : [], cwd: ctx.cwd, game: g.state };
+    return res;
+  }
+  const stages = splitUnquoted(line.trim(), '|');
+  const last = splitRedirect(stages[stages.length - 1]);
+  stages[stages.length - 1] = last.cmd;
+  let res = executeOne(ctx, stages[0]);
+  for (let i = 1; i < stages.length && !res.lines.some((l) => l.kind === 'err'); i++) {
+    const [name, ...a] = tokenize(stages[i]);
+    const nm = (name ?? '').toLowerCase();
+    if (!isFilter(nm)) {
+      res = { ...res, lines: [ln(`mikush: ${name ?? ''}: cannot be used after a pipe (try grep, head, tail, wc, sort, uniq, rev, upper, lower, nl)`, 'err')] };
+      break;
+    }
+    const out = applyFilter(nm, a, res.lines.map((l) => l.text));
+    res = 'error' in out ? { ...res, lines: [ln(out.error, 'err')] } : { ...res, lines: out };
+  }
+  if (last.file === '') {
+    res = { ...res, lines: [ln('mikush: missing file name after >', 'err')] };
+  } else if (last.file && !res.lines.some((l) => l.kind === 'err')) {
+    res = { ...res, effects: [...res.effects, { type: 'write', path: normalize(ctx.cwd, last.file), text: res.lines.map((l) => l.text).join('\n') + (res.lines.length ? '\n' : ''), append: last.append }], lines: [] };
+  }
+  return res;
+}
+
+function executeOne(ctx: TermCtx, line: string): TermResult {
   const result: TermResult = { lines: [], effects: [], cwd: ctx.cwd };
   const args = tokenize(line.trim());
   if (args.length === 0) return result;
@@ -313,22 +360,84 @@ export function execute(ctx: TermCtx, line: string): TermResult {
       }
       break;
     }
-    default:
-      err(`mikush: command not found: ${args[0]}  (try "help")`);
+    case 'grep':
+    case 'head':
+    case 'tail':
+    case 'wc':
+    case 'sort':
+    case 'uniq':
+    case 'rev':
+    case 'upper':
+    case 'lower':
+    case 'nl': {
+      // As the first command these read a file:  grep leek notes.txt   head -n 3 notes.txt
+      const nonFlag = rest.filter((r) => !r.startsWith('-') && !(rest[rest.indexOf(r) - 1] === '-n'));
+      const fileArg = cmd === 'grep' ? nonFlag[1] : nonFlag[nonFlag.length - 1];
+      if (!fileArg) return err(`${cmd}: no input — use it after a pipe (e.g. ls | ${cmd}) or give a file`), result;
+      const path = resolve(fileArg);
+      const node = getNode(ctx.root, path);
+      if (!node) return err(`${cmd}: ${fileArg}: No such file or directory`), result;
+      if (node.type === 'dir') return err(`${cmd}: ${fileArg}: Is a directory`), result;
+      const text = (ctx.read(path) ?? '').replace(/\n$/, '').split('\n');
+      const fargs = cmd === 'grep' ? rest.filter((r) => r !== fileArg) : rest.filter((r) => r !== fileArg);
+      const o = applyFilter(cmd, fargs, text);
+      if ('error' in o) err(o.error);
+      else result.lines.push(...o);
+      break;
+    }
+    case 'mpm':
+    case 'miku-get': {
+      const r = mpm(rest, ctx.installed ?? []);
+      result.lines.push(...r.lines);
+      if (r.install) result.effects.push({ type: 'install', id: r.install });
+      if (r.remove) result.effects.push({ type: 'uninstall', id: r.remove });
+      break;
+    }
+    case 'games':
+      out('Text games — start one with  play <name>', 'accent');
+      GAME_IDS.forEach((g) => out(`  ${g}`));
+      break;
+    case 'play': {
+      const started = startGame((rest[0] ?? '').toLowerCase(), ctx.rnd ?? Math.random);
+      if (!started) err(`play: unknown game "${rest[0] ?? ''}". Try: ${GAME_IDS.join(', ')}`);
+      else {
+        result.lines.push(...started.lines);
+        result.game = started.state;
+      }
+      break;
+    }
+    default: {
+      const pkg = pkgById(cmd);
+      if (pkg && (ctx.installed ?? []).includes(pkg.id)) result.lines.push(...pkg.run(rest, ctx.rnd ?? Math.random, ctx.now()));
+      else if (pkg) err(`mikush: ${args[0]}: not installed — try  mpm install ${pkg.id}`);
+      else err(`mikush: command not found: ${args[0]}  (try "help")`);
+    }
   }
   return result;
 }
 
-export function complete(ctx: Pick<TermCtx, 'cwd' | 'root'>, partial: string): string[] {
+export function complete(ctx: Pick<TermCtx, 'cwd' | 'root'> & { installed?: string[] }, partial: string): string[] {
   const parts = partial.split(/\s+/);
   const last = parts[parts.length - 1] ?? '';
-  if (parts.length <= 1) {
-    const cmds = ['help', 'neofetch', 'ls', 'cd', 'pwd', 'cat', 'mkdir', 'touch', 'rm', 'mv', 'echo', 'open', 'theme', 'ps', 'date', 'whoami', 'uname', 'clear', 'reboot', 'shutdown', '39', 'leek', 'concert', 'resonance', 'miku', 'exit'];
-    return cmds.filter((c) => c.startsWith(last));
+  // Complete the command word at the start of the line and right after a pipe.
+  const stage = partial.slice(partial.lastIndexOf('|') + 1).trimStart();
+  const sp = stage.split(/\s+/);
+  if (sp.length <= 1) return [...BUILTIN, ...PACKAGES.map((p) => p.id), 'miku-get'].filter((c) => c.startsWith(sp[0] ?? ''));
+  const cmd = sp[0].toLowerCase();
+  const arg = sp[sp.length - 1] ?? '';
+  if (cmd === 'open' && sp.length === 2) return APP_IDS.filter((a) => a.startsWith(arg));
+  if (cmd === 'theme' && sp.length === 2) return THEMES.map((t) => t.id).filter((t) => t.startsWith(arg));
+  if (cmd === 'play' && sp.length === 2) return [...GAME_IDS].filter((g) => g.startsWith(arg));
+  if ((cmd === 'mpm' || cmd === 'miku-get') && sp.length === 2) return ['list', 'search', 'install', 'remove', 'installed', 'help'].filter((c) => c.startsWith(arg));
+  if ((cmd === 'mpm' || cmd === 'miku-get') && sp.length === 3) {
+    const sub = sp[1];
+    const pool = sub === 'remove' || sub === 'uninstall' ? ctx.installed ?? [] : PACKAGES.map((p) => p.id);
+    return pool.filter((n) => n.startsWith(arg));
   }
-  const slash = last.lastIndexOf('/');
-  const dirPart = slash >= 0 ? last.slice(0, slash + 1) : '';
-  const namePart = slash >= 0 ? last.slice(slash + 1) : last;
+  void last;
+  const slash = arg.lastIndexOf('/');
+  const dirPart = slash >= 0 ? arg.slice(0, slash + 1) : '';
+  const namePart = slash >= 0 ? arg.slice(slash + 1) : arg;
   const dirPath = normalize(ctx.cwd, dirPart || '.');
   const node = getNode(ctx.root, dirPath);
   if (!node || node.type !== 'dir') return [];
@@ -336,3 +445,6 @@ export function complete(ctx: Pick<TermCtx, 'cwd' | 'root'>, partial: string): s
     .filter((n) => n.startsWith(namePart) && (namePart.startsWith('.') || !n.startsWith('.')))
     .map((n) => dirPart + n + (node.children[n].type === 'dir' ? '/' : ''));
 }
+
+/** Longest shared prefix of completion candidates (for partial Tab completion). */
+export const commonPrefix = (xs: string[]): string => xs.reduce((a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(0, i); }, xs[0] ?? '');
