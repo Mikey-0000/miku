@@ -18,6 +18,7 @@ const { check, done } = reporter();
   check('first step is a centred card with no spotlight', (await t.page.locator('.tour-spot').count()) === 0);
   await t.page.click('[data-testid=tour-next]');
   await t.page.waitForSelector('.tour-card[data-step=icons]');
+  await t.page.waitForTimeout(900); // the spotlight animates between steps
   const spot = await t.page.locator('.tour-spot').boundingBox();
   const icons = await t.page.locator('.icons').boundingBox();
   check('step 2 spotlights the desktop icons', !!spot && spot.x <= icons.x && spot.y <= icons.y && spot.x + spot.width >= icons.x + icons.width - 1);
@@ -26,6 +27,7 @@ const { check, done } = reporter();
   await t.page.keyboard.press('ArrowRight');
   await t.page.waitForSelector('.tour-card[data-step=start]');
   check('→ key moves to the next step (Start button)', true);
+  await t.page.waitForTimeout(900); // the spotlight animates between steps
   const sb = await t.page.locator('.start-btn').boundingBox();
   const sp = await t.page.locator('.tour-spot').boundingBox();
   check('spotlight follows to the Start button', Math.abs(sp.x + sp.width / 2 - (sb.x + sb.width / 2)) < 3);
