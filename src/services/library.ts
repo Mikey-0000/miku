@@ -1,4 +1,5 @@
 // Track library: bundled original demo tracks + user-imported audio stored in IndexedDB.
+import { readMp4Tags } from './mp4Tags';
 import { DEMO_TRACKS, demoTrackUrl, trackDuration } from './synth';
 import { albumArt } from './art';
 import { readId3 } from './id3';
@@ -21,6 +22,11 @@ interface StoredTrack {
   meta: TrackMeta;
   blob: Blob;
 }
+
+/** 'auto' hides the built-in synthesised demos as soon as you have imported music of your own. */
+export type DemoMode = 'auto' | 'on' | 'off';
+export const composeLibrary = (demos: TrackMeta[], imported: TrackMeta[], mode: DemoMode): TrackMeta[] =>
+  mode === 'on' || (mode === 'auto' && imported.length === 0) ? [...demos, ...imported] : imported.length ? imported : demos;
 
 export const demoTracks = (): TrackMeta[] =>
   DEMO_TRACKS.map((d) => ({
@@ -88,7 +94,13 @@ export async function importAudioFile(file: File): Promise<TrackMeta | null> {
   let album = 'Imported';
   let art = '';
   try {
-    if (/mp3$/i.test(file.name) || file.type === 'audio/mpeg') {
+    if (/\.(m4a|mp4|aac)$/i.test(file.name) || file.type === 'audio/mp4' || file.type === 'audio/x-m4a') {
+      const tags = readMp4Tags(new Uint8Array(await file.slice(0, 80_000_000).arrayBuffer()));
+      title = tags.title || title;
+      artist = tags.artist || artist;
+      album = tags.album || album;
+      if (tags.picture) art = await blobToDataUrl(new Blob([tags.picture.data.slice().buffer as ArrayBuffer], { type: tags.picture.mime }));
+    } else if (/mp3$/i.test(file.name) || file.type === 'audio/mpeg') {
       const head = new Uint8Array(await file.slice(0, 1_500_000).arrayBuffer());
       const tags = readId3(head);
       title = tags.title || title;

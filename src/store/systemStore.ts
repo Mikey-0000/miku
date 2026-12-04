@@ -15,6 +15,7 @@ export interface Settings {
   volume: number; // 0..1
   startupSound: boolean;
   soundPack: 'classic' | 'chiptune' | 'sakura' | 'glitch'; // UI sound theme
+  demoTracks: 'auto' | 'on' | 'off'; // built-in synthesised demos: auto = hidden once you import your own music
   ringSound: 'pack' | 'custom'; // notification sound
   bootSound: 'pack' | 'custom'; // custom = a loop exported from Synth Studio
   cursor: CursorId;
@@ -69,6 +70,7 @@ export const DEFAULT_SETTINGS: Settings = {
   volume: 0.6,
   startupSound: true,
   soundPack: 'classic',
+  demoTracks: 'auto',
   bootSound: 'pack',
   ringSound: 'pack',
   cursor: 'default',

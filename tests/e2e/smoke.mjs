@@ -20,6 +20,7 @@ const browser = await chromium.launch({
   args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'],
 });
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+await ctx.addInitScript(() => { if (!localStorage.getItem('miku-os:v1')) localStorage.setItem('miku-os:v1', JSON.stringify({ settings: { demoTracks: 'on' } })); });
 const page = await ctx.newPage();
 const problems = [];
 const external = [];

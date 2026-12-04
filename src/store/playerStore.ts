@@ -1,7 +1,7 @@
 import { cleanPlaylistName, moveItem } from '@/services/sleepLogic';
 import { useSleep } from './sleepStore';
 import { create } from './createStore';
-import { demoTracks, deleteImported, importAudioFile, loadImported, resolveTrackUrl, type TrackMeta } from '@/services/library';
+import { composeLibrary, demoTracks, deleteImported, importAudioFile, loadImported, resolveTrackUrl, type TrackMeta } from '@/services/library';
 import { engine } from '@/services/audioEngine';
 import { loadJSON, saveJSON } from '@/services/storage';
 import { uid } from '@/services/util';
@@ -50,7 +50,11 @@ interface PlayerState extends Saved {
   renamePlaylist: (pid: string, name: string) => void;
   moveInPlaylist: (pid: string, tid: string, by: -1 | 1) => void;
   queueIds: () => string[];
+  /** Rebuild the visible library from the imported list and the Demo tracks setting. */
+  refreshLibrary: () => void;
 }
+
+let importedCache: TrackMeta[] = [];
 
 const persist = (s: PlayerState) => saveJSON(KEY, { playlists: s.playlists, shuffle: s.shuffle, repeat: s.repeat, lastTrack: s.currentId });
 
@@ -67,7 +71,9 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
   init: async () => {
     if (get().loaded) return;
     const imported = await loadImported();
-    set({ tracks: [...demoTracks(), ...imported], loaded: true });
+    importedCache = imported;
+    set({ tracks: composeLibrary(demoTracks(), imported, useSystem.getState().settings.demoTracks), loaded: true });
+    useSystem.subscribe(() => get().refreshLibrary());
     const e = engine();
     e.el.addEventListener('timeupdate', () => set({ time: e.el.currentTime, duration: isFinite(e.el.duration) ? e.el.duration : get().duration }));
     e.subscribe(() => set({ playing: e.playing, duration: isFinite(e.el.duration) && e.el.duration > 0 ? e.el.duration : get().duration }));
@@ -80,10 +86,11 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
     for (const f of Array.from(files)) {
       const meta = await importAudioFile(f);
       if (meta) {
-        set((s) => ({ tracks: [...s.tracks, meta] }));
+        importedCache = [...importedCache, meta];
         n++;
       }
     }
+    get().refreshLibrary();
     const sys = useSystem.getState();
     if (n) sys.notify('Import complete', `${n} track${n > 1 ? 's' : ''} added to your library.`, 'success');
     else sys.notify('Nothing imported', 'Choose audio files such as MP3, WAV, OGG or M4A.', 'warn');
@@ -98,8 +105,9 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
       set({ playing: false, currentId: get().tracks[0]?.id ?? '' });
     }
     await deleteImported(id);
+    importedCache = importedCache.filter((x) => x.id !== id);
+    get().refreshLibrary();
     set((s) => ({
-      tracks: s.tracks.filter((x) => x.id !== id),
       playlists: s.playlists.map((p) => ({ ...p, trackIds: p.trackIds.filter((x) => x !== id) })),
     }));
     persist(get());
@@ -127,6 +135,15 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
     if (!e.el.src) return get().playTrack(get().currentId);
     if (e.playing) e.pause();
     else await e.play();
+  },
+
+  refreshLibrary: () => {
+    if (!get().loaded) return;
+    const tracks = composeLibrary(demoTracks(), importedCache, useSystem.getState().settings.demoTracks);
+    const same = tracks.length === get().tracks.length && tracks.every((t, i) => t.id === get().tracks[i].id);
+    if (same) return;
+    const cur = tracks.some((t) => t.id === get().currentId) ? get().currentId : tracks[0]?.id ?? '';
+    set({ tracks, currentId: cur });
   },
 
   queueIds: () => {

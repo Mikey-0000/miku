@@ -182,6 +182,12 @@ export function Settings({ props }: AppProps) {
         {tab === 'sound' && (
           <section>
             <h3>Sound <span className="jp dim">サウンド</span></h3>
+            <div className="st-row" role="radiogroup" aria-label="Built-in demo tracks">
+              <span className="dim">Built-in demo tracks:</span>
+              {(['auto', 'on', 'off'] as const).map((v) => (
+                <button key={v} className={cls('btn small', s.demoTracks === v && 'on')} role="radio" aria-checked={s.demoTracks === v} data-demo-btn={v} onClick={() => set('demoTracks', v)}>{v === 'auto' ? 'Hide once I import music' : v === 'on' ? 'Always show' : 'Hide'}</button>
+              ))}
+            </div>
             <label className="st-check"><input type="checkbox" checked={s.sound} onChange={(e) => set('sound', e.target.checked)} /> System sounds</label>
             <label className="st-check"><input type="checkbox" checked={s.startupSound} onChange={(e) => set('startupSound', e.target.checked)} /> Startup sound</label>
             <label className="st-slider">Master volume

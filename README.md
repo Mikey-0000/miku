@@ -69,3 +69,7 @@ Pure logic (window manager, VFS, rhythm, terminal, synth, ID3) is separated from
 
 ## License
 MIT © Mikey0000
+
+## Your own music and sharper art
+- **Music**: the built-in demo tracks are original synthesised loops. Import your own songs in the Player (MP3, M4A, WAV, OGG, FLAC — titles, artists and covers are read from the tags). They stay on your device, and once you import any, the demos hide themselves (Settings → Sound → Built-in demo tracks). Songs are never part of the repository or the deployed site.
+- **Wallpapers**: the shipped art is limited by the source files. For real HD, put your originals in `art-originals/` and run `tools/upscale-art.sh` (uses Real-ESRGAN on your own machine).
