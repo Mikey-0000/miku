@@ -1,3 +1,5 @@
+import { cleanPlaylistName, moveItem } from '@/services/sleepLogic';
+import { useSleep } from './sleepStore';
 import { create } from './createStore';
 import { demoTracks, deleteImported, importAudioFile, loadImported, resolveTrackUrl, type TrackMeta } from '@/services/library';
 import { engine } from '@/services/audioEngine';
@@ -45,6 +47,8 @@ interface PlayerState extends Saved {
   deletePlaylist: (id: string) => void;
   addToPlaylist: (pid: string, tid: string) => void;
   removeFromPlaylist: (pid: string, tid: string) => void;
+  renamePlaylist: (pid: string, name: string) => void;
+  moveInPlaylist: (pid: string, tid: string, by: -1 | 1) => void;
   queueIds: () => string[];
 }
 
@@ -136,6 +140,13 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
     const { currentId, repeat, shuffle } = get();
     const q = get().queueIds();
     if (q.length === 0) return;
+    if (auto && useSleep.getState().mode.kind === 'track') {
+      useSleep.getState().set('off');
+      engine().pause();
+      engine().seek(0);
+      set({ playing: false, time: 0 });
+      return;
+    }
     if (auto && repeat === 'one') return get().playTrack(currentId);
     let idx = q.indexOf(currentId);
     if (shuffle && q.length > 1) {
@@ -192,6 +203,14 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
   },
   addToPlaylist: (pid, tid) => {
     set((s) => ({ playlists: s.playlists.map((p) => (p.id === pid && !p.trackIds.includes(tid) ? { ...p, trackIds: [...p.trackIds, tid] } : p)) }));
+    persist(get());
+  },
+  renamePlaylist: (pid, name) => {
+    set((s) => ({ playlists: s.playlists.map((p) => (p.id === pid ? { ...p, name: cleanPlaylistName(name) } : p)) }));
+    persist(get());
+  },
+  moveInPlaylist: (pid, tid, by) => {
+    set((s) => ({ playlists: s.playlists.map((p) => { if (p.id !== pid) return p; const i = p.trackIds.indexOf(tid); return { ...p, trackIds: moveItem(p.trackIds, i, i + by) }; }) }));
     persist(get());
   },
   removeFromPlaylist: (pid, tid) => {

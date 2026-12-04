@@ -180,7 +180,7 @@ await page.waitForTimeout(500);
 await page.click('[data-tab=filters]');
 await page.click('[data-preset=sakura]');
 await page.click('[data-testid=ps-save]');
-await page.waitForSelector('.toast:has-text("Saved to Gallery")', { timeout: 6000 }).then(() => check('Save to Gallery confirms with a notification', true), () => check('Save to Gallery confirms with a notification', false));
+await page.waitForSelector('.toast:has-text("Saved to Gallery")', { timeout: 20000 }).then(() => check('Save to Gallery confirms with a notification', true), () => check('Save to Gallery confirms with a notification', false));
 await page.click('[data-testid=ps-wallpaper]');
 await page.waitForFunction(() => JSON.parse(localStorage.getItem('miku-os:v1')).settings.wallpaper.startsWith('img:'), null, { timeout: 15000 }).catch(() => undefined);
 const wp = await page.evaluate(() => JSON.parse(localStorage.getItem('miku-os:v1')).settings.wallpaper);

@@ -1,6 +1,7 @@
 // Falling snow, sakura petals or birthday confetti drawn on a transparent canvas above the wallpaper
 // and below the windows. Skipped entirely for reduced motion, and paused while the tab is hidden.
 import { useEffect, useRef } from 'react';
+import { useWindows } from '@/store/windowStore';
 import { useSeason } from '@/hooks/useSeason';
 import { prefersReducedMotion } from '@/services/motion';
 import { SEASONS, particleCount, stepParticle } from '@/services/seasonLogic';
@@ -23,7 +24,7 @@ export function SeasonOverlay() {
     let raf = 0;
     const seed = (n: number) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
     const build = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = 1; // soft particles need no extra sharpness; saves a lot of fill work on high-density screens
       w = window.innerWidth;
       h = window.innerHeight;
       c.width = Math.round(w * dpr);
@@ -51,9 +52,12 @@ export function SeasonOverlay() {
       last = now;
       if (document.hidden) return;
       acc += dt;
-      if (acc < 1 / 30) return; // 30 fps is plenty for drifting particles
+      if (acc < 1 / 20) return; // 20 fps is plenty for drifting particles
       const step = acc;
       acc = 0;
+      // A maximised window hides the whole wallpaper layer, so drawing would be wasted work.
+      const ws = useWindows.getState();
+      if (ws.windows.some((x) => x.desk === ws.desk && x.maximized && !x.minimized)) { ctx.clearRect(0, 0, w, h); return; }
       ctx.clearRect(0, 0, w, h);
       ps = ps.map((p) => {
         // gentle sway so flakes/petals do not fall in straight lines

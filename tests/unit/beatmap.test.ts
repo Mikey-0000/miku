@@ -61,3 +61,30 @@ test('library keeps newest first, replaces by id and is capped', () => {
   for (let i = 0; i < 60; i++) l = addMap(l, mk('m' + i));
   assert.equal(l.length, 40);
 });
+
+import { decodePack, encodePack, isPackCode, MAX_PACK } from '../../src/services/beatmapLogic';
+test('packs round-trip several charts', () => {
+  const a = { name: 'One', bpm: 120, dur: 60, notes: [{ t: 1, l: 0 as const }, { t: 2.5, l: 3 as const }] };
+  const b = { name: 'Two', bpm: 90, dur: 30, notes: [{ t: 0.5, l: 1 as const }] };
+  const code = encodePack([a, b])!;
+  assert.ok(isPackCode(code));
+  const out = decodePack(code)!;
+  assert.equal(out.length, 2);
+  assert.deepEqual(out.map((m) => m.name), ['One', 'Two']);
+  assert.deepEqual(out[0].notes, a.notes);
+  assert.equal(out[1].bpm, 90);
+});
+test('packs reject tampering, truncation and plain chart codes', () => {
+  const a = { name: 'One', bpm: 120, dur: 60, notes: [{ t: 1, l: 0 as const }] };
+  const code = encodePack([a, a])!;
+  const [p, payload, chk] = code.split('.');
+  assert.equal(decodePack(`${p}.${payload}x.${chk}`), null);
+  assert.equal(decodePack(`${p}.${payload.slice(0, -4)}.${chk}`), null);
+  assert.equal(decodePack('MKB1.abc.000'), null);
+  assert.equal(decodePack(''), null);
+  assert.equal(encodePack([]), null);
+});
+test('packs are capped', () => {
+  const m = { name: 'x', bpm: 100, dur: 10, notes: [{ t: 1, l: 0 as const }] };
+  assert.equal(decodePack(encodePack(Array(MAX_PACK + 5).fill(m))!)!.length, MAX_PACK);
+});

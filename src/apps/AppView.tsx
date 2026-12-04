@@ -11,6 +11,7 @@ import { Arcade } from './arcade/Arcade';
 import { Monitor } from './monitor/Monitor';
 import { Achievements } from './achievements/Achievements';
 import { Puzzle } from './puzzle/Puzzle';
+import { LeekCatch } from './leekcatch/LeekCatch';
 import { Focus } from './focus/Focus';
 import { Calendar } from './calendar/Calendar';
 import { CardMaker } from './cards/CardMaker';
@@ -39,6 +40,7 @@ const REGISTRY: Record<string, ComponentType<AppProps>> = {
   photos: PhotoStudio,
   synth: SynthStudio,
   focus: Focus,
+  leekcatch: LeekCatch,
   calendar: Calendar,
   cards: CardMaker,
 };

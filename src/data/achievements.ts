@@ -26,6 +26,7 @@ export interface AchStats {
   composer: boolean;
   charter: boolean;
   lyricist: boolean;
+  catcher: boolean;
 }
 
 /** Values derived from other stores (kept out of AchStats because they are not owned here). */
@@ -42,7 +43,7 @@ export interface AchSnapshot extends AchExternal {
   stats: AchStats;
 }
 
-export const EMPTY_STATS: AchStats = { boots: 0, appsOpened: [], tracksPlayed: [], snaps: 0, desks: [], sparkles: 0, karaoke: false, slideshow: false, stage: false, sanku: false, commands: 0, drops: 0, puzzles: 0, bigPuzzle: false, edits: 0, leeks: 0, cards: 0, pomos: 0, pkgs: 0, games: 0, birthday: false, snow: false, sakura: false, composer: false, charter: false, lyricist: false };
+export const EMPTY_STATS: AchStats = { boots: 0, appsOpened: [], tracksPlayed: [], snaps: 0, desks: [], sparkles: 0, karaoke: false, slideshow: false, stage: false, sanku: false, commands: 0, drops: 0, puzzles: 0, bigPuzzle: false, edits: 0, leeks: 0, cards: 0, pomos: 0, pkgs: 0, games: 0, birthday: false, snow: false, sakura: false, composer: false, charter: false, lyricist: false, catcher: false };
 export const EMPTY_EXTERNAL: AchExternal = { discoveries: 0, sRanks: 0, favs: 0, widgets: 0, bondLevel: 0, dailyStreak: 0 };
 
 /** The ten core apps (the Achievements app itself is not counted). */
@@ -80,6 +81,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'puzzle-pro', title: 'Puzzle Pro', jp: '達人', desc: 'Solve a 5×5 puzzle.', done: (s) => s.stats.bigPuzzle },
   { id: 'photographer', title: 'Photographer', jp: 'フォトグラファー', desc: 'Save or export an edit from Photo Studio.', done: (s) => s.stats.edits >= 1 },
   { id: 'leek-lover', title: 'Leek Lover', jp: 'ネギ好き', desc: 'Watch Mini Miku eat 10 leeks.', progress: (s) => count(s.stats.leeks, 10), done: (s) => s.stats.leeks >= 10 },
+  { id: 'leek-catcher', title: 'Leek Catcher', jp: 'ネギ名人', desc: 'Score 30 in Leek Catch.', done: (s) => s.stats.catcher },
   { id: 'card-maker', title: 'Card Collector', jp: 'カードコレクター', desc: 'Export a card or sticker from Card Maker.', done: (s) => s.stats.cards >= 1 },
   { id: 'deep-focus', title: 'Deep Focus', jp: '集中', desc: 'Finish 4 focus sessions.', progress: (s) => count(s.stats.pomos, 4), done: (s) => s.stats.pomos >= 4 },
   { id: 'package-hoarder', title: 'Package Hoarder', jp: 'パッケージ', desc: 'Install 3 packages with mpm.', progress: (s) => count(s.stats.pkgs, 3), done: (s) => s.stats.pkgs >= 3 },

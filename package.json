@@ -10,8 +10,9 @@
     "dev": "node scripts/build.mjs --serve",
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
+    "budget": "node scripts/budget.mjs",
     "test": "tsx --test tests/unit/*.test.ts",
-    "test:e2e": "node tests/e2e/smoke.mjs && node tests/e2e/features.mjs && node tests/e2e/os.mjs && node tests/e2e/stage5.mjs && node tests/e2e/stageA.mjs && node tests/e2e/stageB.mjs && node tests/e2e/stageC.mjs && node tests/e2e/stageD.mjs && node tests/e2e/stageE1.mjs && node tests/e2e/stageE2.mjs && node tests/e2e/stageE3.mjs && node tests/e2e/stageF1.mjs && node tests/e2e/stageF2.mjs && node tests/e2e/stageG1.mjs && node tests/e2e/stageG2.mjs && node tests/e2e/stageG3.mjs && node tests/e2e/stageH1.mjs && node tests/e2e/stageH2.mjs && node tests/e2e/stageI1.mjs && node tests/e2e/stageI2.mjs",
+    "test:e2e": "node tests/e2e/smoke.mjs && node tests/e2e/features.mjs && node tests/e2e/os.mjs && node tests/e2e/stage5.mjs && node tests/e2e/stageA.mjs && node tests/e2e/stageB.mjs && node tests/e2e/stageC.mjs && node tests/e2e/stageD.mjs && node tests/e2e/stageE1.mjs && node tests/e2e/stageE2.mjs && node tests/e2e/stageE3.mjs && node tests/e2e/stageF1.mjs && node tests/e2e/stageF2.mjs && node tests/e2e/stageG1.mjs && node tests/e2e/stageG2.mjs && node tests/e2e/stageG3.mjs && node tests/e2e/stageH1.mjs && node tests/e2e/stageH2.mjs && node tests/e2e/stageI1.mjs && node tests/e2e/stageI2.mjs && node tests/e2e/stageK1.mjs && node tests/e2e/stageK2.mjs && node tests/e2e/stageK3.mjs",
     "check": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {

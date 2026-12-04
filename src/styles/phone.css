@@ -62,3 +62,14 @@
 :root[data-phone='true'] .toasts { top: auto; right: 8px; left: 8px; width: auto; bottom: calc(64px + env(safe-area-inset-bottom)); flex-direction: column-reverse; }
 :root[data-phone='true'] .toast { padding: 6px 10px; font-size: 12px; }
 @media (max-width: 380px) { .ph-grid { grid-template-columns: repeat(3, 1fr); } }
+/* Touch targets (WCAG 2.5.8 asks for at least 24 px): small buttons, checkboxes, and the sequencer grid */
+:root[data-phone='true'] .win .btn.small { min-width: 36px; }
+:root[data-phone='true'] .st-tab { flex-shrink: 0; }
+:root[data-phone='true'] .win input[type='checkbox'], :root[data-phone='true'] .win input[type='radio'] { width: 24px; height: 24px; min-width: 24px; }
+:root[data-phone='true'] .syn-grid { overflow-x: auto; padding-bottom: 6px; }
+:root[data-phone='true'] .syn-row { grid-template-columns: 38px repeat(16, 28px); width: max-content; }
+:root[data-phone='true'] .win .syn-cell { min-width: 28px; }
+/* Piano: fixed-size keys that scroll sideways instead of shrinking below a tappable size */
+:root[data-phone='true'] .syn-keys { overflow-x: auto; overflow-y: hidden; }
+:root[data-phone='true'] .syn-key { flex: 0 0 36px; min-width: 36px; }
+:root[data-phone='true'] .syn-key.black { flex: 0 0 26px; min-width: 26px; margin: 0 -13px; }

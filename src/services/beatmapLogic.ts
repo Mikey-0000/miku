@@ -128,3 +128,47 @@ export const MAX_MAPS = 40;
 export function addMap(list: Beatmap[], m: Beatmap): Beatmap[] {
   return [m, ...list.filter((x) => x.id !== m.id)].slice(0, MAX_MAPS);
 }
+
+// ── packs: several charts in one share code ──────────────────────────────────
+export const MAX_PACK = 10;
+
+export function encodePack(maps: Array<Pick<Beatmap, 'name' | 'bpm' | 'dur' | 'notes'>>): string | null {
+  const list = maps.slice(0, MAX_PACK);
+  if (list.length === 0) return null;
+  const bytes: number[] = [];
+  putVar(bytes, list.length);
+  for (const m of list) {
+    const inner = fromB64url(encodeBeatmap(m).split('.')[1]);
+    putVar(bytes, inner.length);
+    bytes.push(...inner);
+  }
+  const payload = b64url(bytes);
+  return `MKP1.${payload}.${checksum(payload)}`;
+}
+
+export const isPackCode = (code: string): boolean => code.trim().startsWith('MKP1.');
+
+/** All charts in a pack, or null if any part is malformed or the code was altered. */
+export function decodePack(code: string): Array<Omit<Beatmap, 'id'>> | null {
+  const parts = code.trim().split('.');
+  if (parts.length !== 3 || parts[0] !== 'MKP1' || checksum(parts[1]) !== parts[2]) return null;
+  try {
+    const b = fromB64url(parts[1]);
+    const pos = { i: 0 };
+    const n = getVar(b, pos);
+    if (n < 1 || n > MAX_PACK) return null;
+    const out: Array<Omit<Beatmap, 'id'>> = [];
+    for (let k = 0; k < n; k++) {
+      const len = getVar(b, pos);
+      if (len < 1 || pos.i + len > b.length) return null;
+      const payload = b64url(b.slice(pos.i, pos.i + len));
+      pos.i += len;
+      const m = decodeBeatmap(`MKB1.${payload}.${checksum(payload)}`);
+      if (!m) return null;
+      out.push(m);
+    }
+    return pos.i === b.length ? out : null;
+  } catch {
+    return null;
+  }
+}

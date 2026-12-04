@@ -88,7 +88,7 @@ input[type='range'] { accent-color: var(--accent); }
 .term-in { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #eafff8; caret-color: var(--accent); padding: 0; }
 
 /* Player */
-.pl { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 12px; gap: 10px; position: relative; }
+.pl { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 12px; gap: 10px; position: relative; overflow-y: auto; }
 .pl.over::after { content: 'DROP AUDIO TO IMPORT'; position: absolute; inset: 6px; display: grid; place-items: center; border: 2px dashed var(--accent); background: rgba(var(--accent-rgb), 0.15); font-weight: 700; letter-spacing: 0.2em; z-index: 5; }
 .pl-top { display: flex; gap: 16px; min-height: 0; flex: 0 0 auto; }
 .pl-art { position: relative; width: 170px; height: 170px; flex-shrink: 0; }
@@ -112,7 +112,7 @@ input[type='range'] { accent-color: var(--accent); }
 .pl-lib { flex: 1; display: flex; flex-direction: column; min-height: 80px; border: 1px solid var(--line-soft); background: rgba(0, 0, 0, 0.22); }
 .pl-tabs { display: flex; gap: 2px; align-items: center; padding: 4px 6px 0; border-bottom: 1px solid var(--line-soft); flex-wrap: wrap; }
 .pl-pls { display: flex; gap: 6px; padding: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--line-soft); }
-.pl-list { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; }
+.pl-list { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1 1 auto; min-height: 96px; }
 .pl-row { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; background: none; border: 0; padding: 4px 10px; border-bottom: 1px solid rgba(var(--accent-rgb), 0.08); }
 .pl-row img { width: 30px; height: 30px; object-fit: cover; border: 1px solid var(--line-soft); }
 .pl-row .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -444,3 +444,15 @@ input[type='range'] { accent-color: var(--accent); }
 .cm-pic { flex: 0 0 auto; width: 52px; height: 52px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: none; cursor: pointer; }
 .cm-pic.on { border-color: var(--accent); }
 .cm-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.pl-sleep { display: inline-flex; align-items: center; gap: 4px; }
+.pl-sleep select { max-width: 110px; }
+
+/* Leek Catch */
+.lc { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; height: 100%; overflow: auto; }
+.lc-hud { display: flex; gap: 18px; align-items: center; font-variant-numeric: tabular-nums; }
+.lc-hud span:nth-child(2) { color: var(--accent2); letter-spacing: 2px; }
+.lc-stage { position: relative; width: min(100%, 360px); }
+.lc-stage canvas { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--accent); display: block; touch-action: none; outline-offset: 3px; }
+.lc-over { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; padding: 16px; background: rgba(5, 12, 16, 0.78); border-radius: 12px; }
+.cm-video { width: 100%; max-height: 180px; object-fit: cover; border-radius: 10px; transform: scaleX(-1); background: #000; }

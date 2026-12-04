@@ -101,6 +101,7 @@ const P: Record<string, ReactNode> = {
   timer: <path d="M12 7v5l3 2M9 2h6M12 4a8 8 0 100 16 8 8 0 000-16z" />,
   calendar: <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />,
   card: <path d="M5 3h14v18H5zM8 6h8v8H8zM8 17h8" />,
+  leek: <path d="M12 3c-3 3-4 7-3 12h6c1-5 0-9-3-12zM9 15l-1 5h8l-1-5M12 6v9" />,
   wave: <path d="M2 12h3l2-7 4 14 3-10 2 5 2-2h4" />,
   home: <path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" />,
   recents: <rect x="6" y="6" width="12" height="12" rx="1" />,

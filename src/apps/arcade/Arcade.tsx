@@ -17,7 +17,7 @@ import { playSfx } from '@/services/sfx';
 import { engine } from '@/services/audioEngine';
 import { prefersReducedMotion } from '@/services/motion';
 import { BeatmapEditor } from './BeatmapEditor';
-import { MAPS_KEY, addMap, decodeBeatmap, encodeBeatmap, fitsTrack, toGameNotes, type Beatmap } from '@/services/beatmapLogic';
+import { MAPS_KEY, addMap, decodeBeatmap, encodeBeatmap, fitsTrack, toGameNotes, type Beatmap, decodePack, encodePack, isPackCode, MAX_PACK } from '@/services/beatmapLogic';
 import { uid } from '@/services/util';
 
 type Phase = 'menu' | 'countdown' | 'playing' | 'paused' | 'results';
@@ -515,10 +515,20 @@ export function Arcade(_: AppProps) {
               {chart && track && !fitsTrack(chart.dur, track.duration) && <p className="dim">This chart was made for a {fmtTime(chart.dur)} song — it may not line up with this one.</p>}
               <div className="st-row">
                 <button className="btn" onClick={() => setEditor(true)} data-testid="editor-open" disabled={!track}>● Record a chart</button>
+                <button className="btn" data-testid="pack-share" disabled={maps.length < 2} title={maps.length < 2 ? 'Record two or more charts to make a pack' : 'One code for up to 10 charts'} onClick={() => { const c = encodePack(maps); if (!c) return; setShareCode(c); navigator.clipboard?.writeText(c).catch(() => undefined); setMapMsg(`Pack of ${Math.min(maps.length, MAX_PACK)} charts copied.`); }}>Share all as a pack</button>
               </div>
               <div className="st-row">
-                <input className="input" placeholder="Paste a chart code (MKB1.…)" value={importCode} onChange={(e) => setImportCode(e.target.value)} aria-label="Chart code" data-testid="map-import-input" />
+                <input className="input" placeholder="Paste a chart or pack code (MKB1.… / MKP1.…)" value={importCode} onChange={(e) => setImportCode(e.target.value)} aria-label="Chart code" data-testid="map-import-input" />
                 <button className="btn" disabled={!importCode.trim()} data-testid="map-import" onClick={() => {
+                  if (isPackCode(importCode)) {
+                    const pack = decodePack(importCode);
+                    if (!pack) return setMapMsg('That pack code is not valid.');
+                    let next = maps;
+                    for (const d of pack) next = addMap(next, { ...d, id: uid('map') });
+                    saveMaps(next);
+                    setImportCode('');
+                    return setMapMsg(`Imported ${pack.length} chart${pack.length === 1 ? '' : 's'} from the pack.`);
+                  }
                   const d = decodeBeatmap(importCode);
                   if (!d) return setMapMsg('That code is not valid.');
                   const m: Beatmap = { ...d, id: uid('map') };

@@ -303,3 +303,7 @@
 .toy { position: absolute; left: 0; top: 0; width: 40px; height: 60px; padding: 0; background: none; border: 0; pointer-events: auto; cursor: grab; touch-action: none; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5)); will-change: transform; }
 .toy[data-state='held'] { cursor: grabbing; }
 .mini-miku[data-pose='eat'] .mm-body .sprite { animation: mm-sway 0.35s ease-in-out infinite; }
+
+.widget[data-widget='notes'][data-color='pink'] .wg-note { background: rgba(245, 141, 178, 0.18); color: #ffd3e3; }
+.widget[data-widget='notes'][data-color='teal'] .wg-note { background: rgba(57, 197, 187, 0.18); color: #bff6f1; }
+.widget[data-widget='notes'][data-color='white'] .wg-note { background: rgba(255, 255, 255, 0.14); color: #f5f5f5; }

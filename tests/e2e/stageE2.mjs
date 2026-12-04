@@ -27,8 +27,8 @@ const audit = (scope) => page.evaluate((sel) => {
 }, scope);
 
 const apps = await page.evaluate(() => [...document.querySelectorAll('[data-app-id]')].map((e) => e.getAttribute('data-app-id')));
-const ids = ['explorer', 'player', 'terminal', 'gallery', 'settings', 'notepad', 'assistant', 'archive', 'arcade', 'achievements', 'puzzle', 'photos', 'monitor'];
-const TITLES = { explorer: 'My Files', player: 'MIKU Player', terminal: 'Terminal', gallery: 'Gallery', settings: 'Settings', notepad: 'Notepad', assistant: 'MIKU Assistant', archive: 'Vocaloid Archive', arcade: 'Arcade', achievements: 'Achievements', puzzle: 'Art Puzzles', photos: 'Photo Studio', monitor: 'System Monitor' };
+const ids = ['explorer', 'player', 'terminal', 'gallery', 'settings', 'notepad', 'assistant', 'archive', 'arcade', 'achievements', 'puzzle', 'photos', 'monitor', 'synth', 'focus', 'calendar', 'cards', 'leekcatch'];
+const TITLES = { synth: 'Synth Studio', focus: 'Focus', calendar: 'Calendar', cards: 'Card Maker', leekcatch: 'Leek Catch', explorer: 'My Files', player: 'MIKU Player', terminal: 'Terminal', gallery: 'Gallery', settings: 'Settings', notepad: 'Notepad', assistant: 'MIKU Assistant', archive: 'Vocaloid Archive', arcade: 'Arcade', achievements: 'Achievements', puzzle: 'Art Puzzles', photos: 'Photo Studio', monitor: 'System Monitor' };
 for (const id of ids) {
   if (await page.locator('[role=combobox]').count()) await page.keyboard.press('Escape');
   await page.keyboard.press('Control+k');

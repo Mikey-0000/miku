@@ -1,13 +1,15 @@
 # MIKU OS · 初音ミク
 
-A browser-based **Virtual Diva operating system** inspired by Hatsune Miku and the Vocaloid scene. It is a desktop environment, not a website: boot sequence, lock screen, draggable windows, ten working apps, a virtual file system, themes, secrets and shutdown.
+[![Deploy](https://github.com/Mikey-0000/miku/actions/workflows/deploy.yml/badge.svg)](https://github.com/Mikey-0000/miku/actions/workflows/deploy.yml) [![Quality](https://github.com/Mikey-0000/miku/actions/workflows/quality.yml/badge.svg)](https://github.com/Mikey-0000/miku/actions/workflows/quality.yml) [**Live demo**](https://mikey-0000.github.io/miku/)
+
+A browser-based **Virtual Diva operating system** inspired by Hatsune Miku and the Vocaloid scene. It is a desktop environment, not a website: boot sequence, lock screen, draggable windows, eighteen working apps, a virtual file system, themes, secrets and shutdown.
 
 > Developer credit: **@Mikey0000**
 
 ## Highlights
 - **Boot → Lock → Desktop → Shutdown/Reboot** with real diagnostics (browser values), skippable. Lock-screen widgets: now playing, up next, optional weather.
 - **Window manager**: drag, resize, minimise, maximise, snapping, 4 virtual desktops, task view, taskbar, start menu, context menus.
-- **17 apps**: Player (visualiser, karaoke, lyrics editor, mini player), Assistant (with your bond level and outfits), Terminal, My Files (trash, rename, drag between folders, preview pane), Archive, Gallery, Arcade (rhythm game, beatmap editor with share codes, leaderboard, daily challenge), Art Puzzles (sliding / swap), Photo Studio (crop, filters, stickers, set as wallpaper), Synth Studio (step sequencer, voices; export loops or use them as boot/ring sounds), Focus (Pomodoro + to-do), Calendar (events and reminders), Card Maker (PNG trading cards and stickers from Gallery art), Achievements, Settings, Notepad, Monitor.
+- **18 apps**: Player (visualiser, karaoke, lyrics editor, playlists, sleep timer, mini player), Assistant (with your bond level and outfits), Terminal, My Files (trash, rename, drag between folders, preview pane), Archive, Gallery, Arcade (rhythm game, beatmap editor with share codes and multi-chart packs, leaderboard, daily challenge), Art Puzzles (sliding / swap), Photo Studio (crop, filters, stickers, set as wallpaper), Synth Studio (step sequencer, voices; export loops or use them as boot/ring sounds), Focus (Pomodoro + to-do), Calendar (events and reminders), Card Maker (PNG trading cards and stickers from Gallery art, with a webcam photo booth), Leek Catch (a small arcade game), Achievements, Settings, Notepad, Monitor.
 - **Terminal**: Tab completion for commands, apps, themes and files; pipes (`ls | grep a | wc -l`); redirection (`echo hi > note.txt`); a pretend package manager (`mpm list`, `mpm install cowsay`) with silly installable commands; text games (`play guess`, `hangman`, `rps`).
 - **Seasonal events**: snow and a countdown in December, sakura petals in spring, a birthday event on 31 August — or preview any of them from Settings.
 - **A companion that remembers you**: bond points grow with daily use (with caps, so it cannot be ground), unlocking outfits and extra dialogue. Drop leeks on the desktop and Mini Miku will go and eat them.
@@ -22,6 +24,12 @@ A browser-based **Virtual Diva operating system** inspired by Hatsune Miku and t
 - **Guided tour** on first visit (skippable with Esc); replay it from Settings or the command palette.
 - **Secrets** that stay inside the virtual OS (try `help`, `neofetch`, `39`, `leek`, `concert`).
 - Persistence via localStorage + IndexedDB; nothing leaves your device (weather is opt-in and uses a coarse location).
+
+## Quality
+- **Tests**: unit tests for all the logic (`npm test`) and browser tests for every feature (`npm run test:e2e`, real Chrome via Playwright), including an accessibility audit of every app and keyboard navigation.
+- **Size budget**: `npm run budget` fails the build if the JS/CSS bundle, any picture, or the whole site grows past `budget.json`.
+- **Phones and tablets**: tested with Chrome's device emulation (iPhone 13, Pixel 7, iPad Mini: touch, screen size, pixel ratio), checking that every app fits without sideways scrolling and has usable tap targets. This is emulation, not real hardware — please report anything odd on a real device.
+- **Lighthouse** runs in CI (`quality.yml`) for information; the scores are on the workflow's run page rather than quoted here.
 
 ## Run
 ```bash

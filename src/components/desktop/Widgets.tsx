@@ -69,9 +69,10 @@ function WidgetView({ w }: { w: Widget }) {
     drag.current = null;
   };
   return (
-    <section className={`widget wg-${w.kind}-box`} style={{ left: w.x, top: w.y }} data-widget={w.kind} aria-label={WIDGET_LABEL[w.kind]} onPointerDown={(e) => e.stopPropagation()}>
+    <section className={`widget wg-${w.kind}-box`} style={{ left: w.x, top: w.y }} data-widget={w.kind} data-color={w.color} aria-label={WIDGET_LABEL[w.kind]} onPointerDown={(e) => e.stopPropagation()}>
       <header onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
         <span>{WIDGET_LABEL[w.kind]}</span>
+        {w.kind === 'notes' && <button aria-label="Change note colour" data-testid="note-colour" onClick={() => useWidgets.getState().cycleColor(w.id)}>◐</button>}
         <button aria-label={`Remove ${WIDGET_LABEL[w.kind]} widget`} onClick={() => useWidgets.getState().remove(w.id)}>×</button>
       </header>
       <div className="wg-body">

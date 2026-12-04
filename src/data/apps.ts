@@ -25,6 +25,7 @@ export const APPS: AppMeta[] = [
   { id: 'focus', title: 'Focus', jp: 'フォーカス', icon: 'timer', w: 720, h: 520, single: true, blurb: 'Pomodoro timer and to-do list with Miku cheering' },
   { id: 'calendar', title: 'Calendar', jp: 'カレンダー', icon: 'calendar', w: 760, h: 520, single: true, blurb: 'Events and reminders that reach the notification centre' },
   { id: 'cards', title: 'Card Maker', jp: 'カードメーカー', icon: 'card', w: 880, h: 640, single: true, blurb: 'Make trading cards and stickers from Gallery art (PNG)' },
+  { id: 'leekcatch', title: 'Leek Catch', jp: 'ネギキャッチ', icon: 'leek', w: 420, h: 640, single: true, blurb: 'Catch falling leeks, dodge the onions' },
   { id: 'puzzle', title: 'Art Puzzles', jp: 'アートパズル', icon: 'puzzle', w: 760, h: 620, single: true, blurb: 'Sliding-tile and swap puzzles from the gallery' },
   { id: 'photos', title: 'Photo Studio', jp: 'フォトスタジオ', icon: 'brush', w: 940, h: 640, single: true, blurb: 'Crop, filter and decorate images' },
   { id: 'monitor', title: 'System Monitor', jp: 'モニター', icon: 'monitor', w: 700, h: 500, single: true, blurb: 'Simulated stats and app management' },

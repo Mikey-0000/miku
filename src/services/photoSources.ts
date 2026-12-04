@@ -13,8 +13,18 @@ export interface PhotoSource {
   imageId?: string;
 }
 
+/** Tell every open picture picker that the image library changed (e.g. a photo-booth shot was saved). */
+export const IMAGES_CHANGED = 'miku:images-changed';
+export const announceImagesChanged = () => window.dispatchEvent(new Event(IMAGES_CHANGED));
+
 export function usePhotoSources(): PhotoSource[] {
   const [mine, setMine] = useState<PhotoSource[]>([]);
+  const [rev, setRev] = useState(0);
+  useEffect(() => {
+    const on = () => setRev((r) => r + 1);
+    window.addEventListener(IMAGES_CHANGED, on);
+    return () => window.removeEventListener(IMAGES_CHANGED, on);
+  }, []);
   useEffect(() => {
     let dead = false;
     const urls: string[] = [];
@@ -30,7 +40,7 @@ export function usePhotoSources(): PhotoSource[] {
       dead = true;
       urls.forEach((u) => URL.revokeObjectURL(u));
     };
-  }, []);
+  }, [rev]);
   return [...MIKU_PHOTOS.map((p) => ({ id: p.id, title: p.title, url: p.url, thumb: p.thumb ?? p.url, mine: false })), ...mine];
 }
 

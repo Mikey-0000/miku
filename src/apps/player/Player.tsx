@@ -1,3 +1,5 @@
+import { useSleep } from '@/store/sleepStore';
+import { SLEEP_MINUTES, label as sleepLabel } from '@/services/sleepLogic';
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent as RDragEvent, type MouseEvent as RMouseEvent } from 'react';
 import type { AppProps } from '../AppView';
 import { usePlayer } from '@/store/playerStore';
@@ -67,10 +69,19 @@ export function Player(_: AppProps) {
       { label: 'Play', onSelect: () => void p.playTrack(id, view === 'playlists' ? plId : '') },
       { label: 'ADD TO PLAYLIST', header: true },
       ...(p.playlists.length ? p.playlists.map((l) => ({ label: l.name, onSelect: () => p.addToPlaylist(l.id, id) })) : [{ label: '(no playlists yet)', disabled: true }]),
-      ...(view === 'playlists' && pl ? [{ separator: true }, { label: 'Remove from this playlist', onSelect: () => p.removeFromPlaylist(pl.id, id) }] : []),
+      ...(view === 'playlists' && pl ? [{ separator: true }, { label: 'Move up', onSelect: () => p.moveInPlaylist(pl.id, id, -1) }, { label: 'Move down', onSelect: () => p.moveInPlaylist(pl.id, id, 1) }, { label: 'Remove from this playlist', onSelect: () => p.removeFromPlaylist(pl.id, id) }] : []),
       ...(t.source === 'import' ? [{ separator: true }, { label: 'Delete imported track', onSelect: () => void p.removeTrack(id) }] : []),
     ]);
   };
+
+  const sleep = useSleep((x) => x.mode);
+  const [nowTick, setNowTick] = useState(() => Date.now());
+  useEffect(() => {
+    if (sleep.kind !== 'time') return;
+    const id = setInterval(() => setNowTick(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [sleep.kind]);
+  const sleepValue = sleep.kind === 'off' ? 'off' : sleep.kind === 'track' ? 'track' : String(sleep.minutes);
 
   return (
     <div className={cls('pl', over && 'over')} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={onDrop}>
@@ -104,6 +115,15 @@ export function Player(_: AppProps) {
         <button className={cls('btn small', p.repeat !== 'off' && 'on')} onClick={p.cycleRepeat} aria-label={`Repeat: ${p.repeat}`} title={`Repeat: ${p.repeat}`}>
           <Icon name="repeat" size={16} />{p.repeat === 'one' ? '¹' : ''}
         </button>
+        <label className="pl-sleep" title="Sleep timer">
+          <span aria-hidden="true">🌙</span>
+          <select value={sleepValue} onChange={(e) => { const v = e.target.value; useSleep.getState().set(v === 'off' || v === 'track' ? v : Number(v)); }} aria-label="Sleep timer" data-testid="sleep-select">
+            <option value="off">Sleep: off</option>
+            {SLEEP_MINUTES.map((m) => <option key={m} value={m}>{m} min</option>)}
+            <option value="track">End of track</option>
+          </select>
+          {sleep.kind !== 'off' && <small className="dim" data-testid="sleep-label" aria-live="off">{sleepLabel(sleep, nowTick)}</small>}
+        </label>
         <label className="pl-vol">
           <Icon name="volume" size={16} />
           <input type="range" min={0} max={1} step={0.01} value={volume} onChange={(e) => setSetting('volume', Number(e.target.value))} aria-label="Volume" />
@@ -127,6 +147,7 @@ export function Player(_: AppProps) {
               </button>
             ))}
             <button className="btn small" onClick={() => { const n = window.prompt('Playlist name', 'My playlist'); if (n) setPlId(p.createPlaylist(n)); }}><Icon name="plus" size={12} /> New</button>
+            {pl && <button className="btn small" data-testid="pl-rename" onClick={() => { const n = window.prompt('Rename playlist', pl.name); if (n) p.renamePlaylist(pl.id, n); }}>Rename</button>}
             {pl && <button className="btn small danger" onClick={() => { p.deletePlaylist(pl.id); setPlId(''); }}>Delete</button>}
           </div>
         )}

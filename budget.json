@@ -1,0 +1,13 @@
+{
+  "note": "Sizes in bytes. 'gzip' budgets are measured after gzip -9. Raise a number only on purpose, in the same commit that explains why.",
+  "gzip": {
+    "assets/miku-os.js": 240000,
+    "assets/miku-os.css": 22000
+  },
+  "maxFileBytes": {
+    "miku/*.webp": 560000,
+    "miku/*.jpg": 620000,
+    "icons/*.png": 120000
+  },
+  "totalBytesExcludingMaps": 10000000
+}
